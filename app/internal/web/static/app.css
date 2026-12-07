@@ -1020,6 +1020,49 @@ header {
         }
     }
 
+    /* Step images: 200 px wide thumbnails that keep their aspect ratio. */
+    .step-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .step-image {
+        width: 200px;
+        margin: 0;
+
+        a {
+            display: block;
+            cursor: zoom-in;
+        }
+
+        img {
+            display: block;
+            width: 200px;
+            height: auto;
+            border: 1px solid var(--light-gray);
+        }
+
+        a:hover img,
+        a:focus-visible img {
+            border-color: var(--primary);
+        }
+
+        figcaption {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--gray);
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            margin: 0;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+    }
+
     .manual-test-raw {
         overflow-x: auto;
         font-size: 12px;
@@ -1454,5 +1497,57 @@ footer {
     /* A test and its comment stay on one page. */
     .run-tests li {
         break-inside: avoid;
+    }
+}
+
+/* Step image viewer (app.js): the full image, scaled down to fit the
+ * viewport. It has no padding, so app.js treats a click on it as a click on
+ * the backdrop. */
+.image-dialog {
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: none;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+
+    &::backdrop {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: calc(100vw - 2rem);
+        max-height: calc(100vh - 2rem);
+    }
+
+    /* Room for the caption below the image. */
+    &:has(.image-dialog-caption:not([hidden])) img {
+        max-height: calc(100vh - 5rem);
+    }
+
+    .image-dialog-caption {
+        max-width: calc(100vw - 2rem);
+        margin: 0;
+        padding: 0.5rem 1rem;
+        font-size: 14px;
+    }
+
+    .image-dialog-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+
+        .close {
+            padding: 0 0.5rem;
+            border: none;
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 36px;
+            line-height: 1;
+            color: var(--primary);
+            cursor: pointer;
+        }
     }
 }

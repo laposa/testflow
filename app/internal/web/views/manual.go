@@ -1,7 +1,10 @@
 package views
 
 import (
+	"net/url"
+	"path"
 	"strconv"
+	"strings"
 
 	"github.com/laposa/testflow/app-go/internal/store"
 	"github.com/laposa/testflow/app-go/internal/testcase"
@@ -187,6 +190,7 @@ func testCaseBody(v ManualRunView) g.Node {
 			h.Pre(h.Class("manual-test-raw"), g.Text(v.Raw)),
 		}
 	}
+	t := v.Tests[v.Index]
 	return h.Table(
 		h.THead(h.Tr(h.Th(g.Text("Step")), h.Th(g.Text("Action")), h.Th(g.Text("Expected result")), h.Th())),
 		h.TBody(g.Map(indexed(v.Case.Steps), func(s indexedStep) g.Node {
@@ -195,8 +199,9 @@ func testCaseBody(v ManualRunView) g.Node {
 				h.Td(g.Text(n)),
 				h.Td(lines(s.Action), g.If(len(s.Input) > 0, h.Div(h.Class("input"),
 					g.Map(s.Input, func(in testcase.Input) g.Node { return inputLine(in) }),
-				))),
-				h.Td(h.Ul(h.Class("bullet-list"), g.Map(s.Result, func(r string) g.Node { return h.Li(g.Text(r)) }))),
+				)), stepImages(v, t, s.ActionImages, "Step "+n+" action")),
+				h.Td(h.Ul(h.Class("bullet-list"), g.Map(s.Result, func(r string) g.Node { return h.Li(g.Text(r)) })),
+					stepImages(v, t, s.ResultImages, "Step "+n+" expected result")),
 				// Aids only: app.js picks Pass when every step passed and
 				// Fail when one failed. They are not sent.
 				h.Td(h.Div(h.Class("radio-wrapper"),
@@ -206,6 +211,45 @@ func testCaseBody(v ManualRunView) g.Node {
 			)
 		})),
 	)
+}
+
+// stepImages are the thumbnails of a step's action or result images. A
+// thumbnail links to the full image, which opens in a new tab without JS;
+// app.js shows it in a dialog instead. label names the images' section for
+// screen readers.
+func stepImages(v ManualRunView, t store.Test, imgs []testcase.Image, label string) g.Node {
+	if len(imgs) == 0 {
+		return nil
+	}
+	return h.Div(h.Class("step-images"), g.Attr("aria-label", label+" images"), h.Role("group"),
+		g.Map(imgs, func(img testcase.Image) g.Node {
+			alt := img.Caption
+			if alt == "" {
+				alt = path.Base(img.Path)
+			}
+			p, ok := testcase.ResolveImage(t.Path, img.Path)
+			if !ok {
+				return h.Figure(h.Class("step-image"),
+					h.P(h.Class("error"), g.Text("The image “"+img.Path+"” is outside the repository.")))
+			}
+			src := v.base() + "/tests/" + id(t.ID) + "/images/" + escapeSegments(p)
+			return h.Figure(h.Class("step-image"),
+				h.A(h.Href(src), h.Target("_blank"), h.Rel("noopener"), g.Attr("data-image-viewer"), h.Title(alt),
+					h.Img(h.Src(src), h.Alt(alt), h.Width("200"), g.Attr("loading", "lazy"), g.Attr("decoding", "async")),
+				),
+				g.If(img.Caption != "", h.FigCaption(g.Text(img.Caption))),
+			)
+		}),
+	)
+}
+
+// escapeSegments escapes each segment of a slash-separated path.
+func escapeSegments(p string) string {
+	segs := strings.Split(p, "/")
+	for i, s := range segs {
+		segs[i] = url.PathEscape(s)
+	}
+	return strings.Join(segs, "/")
 }
 
 type indexedStep struct {

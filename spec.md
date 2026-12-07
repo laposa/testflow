@@ -288,6 +288,7 @@ the `HX-Redirect` header for htmx requests.
 | `POST /sessions/{id}/runs/{run}/manual/{test}` | save result for one test, return next (the last one finishes the run) | `ManualTestRun::updateResults` |
 | `POST /sessions/{id}/runs/{run}/finish` | finish manual run (unanswered → skipped) | `ManualTestRun::markRunAsFinished` |
 | `GET /sessions/{id}/runs/{run}/tests/{test}` | raw test file at the run's commit, `text/plain` | `SessionRunController::showTestFile` |
+| `GET /sessions/{id}/runs/{run}/tests/{test}/images/{path...}` | an image of a manual test case (repository path) at the run's commit (§8.8) | — (new) |
 | `POST /sessions/{id}/comments` | add comment | `Livewire/Comments/CreateComment` |
 | `POST /sessions/{id}/reviews` | request review | `Livewire/Reviews/RequestReview` |
 | `POST /sessions/{id}/reviews/{review}/approve` | approve | `ReviewForm::approve` |
@@ -670,7 +671,27 @@ steps:
     input:                                       # optional map
       username: { description: "Valid user", value: "qa@example.com" }
     result: [ "Login form is shown" ]           # list of strings, required, ≥1
+    action_images:                               # optional list of images
+      - images/login_page.png                    # a path...
+      - path: /docs/images/login_form.png        # ...or { path, caption }
+        caption: The form with both fields filled
+    result_images: [ images/dashboard.png ]      # optional, same form
 ```
+
+**Step images.** `action_images` and `result_images` hold image paths: relative
+to the test case's directory, or to the repository root with a leading `/`. An
+entry that needs a description is `{ path, caption }`; text is never an image
+list entry. Supported types: png, jpg/jpeg, gif, webp, avif, svg. The wizard
+shows action images in the step's action cell and result images in its result
+cell, as thumbnails 200 px wide (height from the aspect ratio) with the caption
+below. A thumbnail links to the full image
+(`GET …/tests/{test}/images/{path}`, read from GitHub at the run's commit like
+the test case, served only for the types above, with a sandboxing CSP); `app.js`
+opens it in a modal `<dialog>` scaled to fit the viewport, and without JS it
+opens in a new tab. Entries that are not image paths (text, URLs) are left out
+and listed in the test case's warnings; a path leaving the repository shows an
+error in place of the thumbnail. `tests-validator` rejects these entries, missing
+image files and unknown step keys (e.g. a misspelled `result_images`).
 
 The `internal/testcase` package owns this type and its parsing, for display in the
 manual run wizard (§8.7). `input` keeps the file's order; a plain `name: value`

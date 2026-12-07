@@ -1,0 +1,8 @@
+name: bad_images
+suite: rewards
+description: An image list of the wrong shape.
+steps:
+  - action: Open the app.
+    result: The app opens.
+    result_images:
+      - [ images/a.png ]

@@ -137,6 +137,7 @@ func NewHandler(o Options) (http.Handler, error) {
 	private("POST /sessions/{id}/runs/sync", s.syncRuns)
 	private("GET /sessions/{id}/runs/{run}", s.showRun)
 	private("GET /sessions/{id}/runs/{run}/tests/{test}", s.testFile)
+	private("GET /sessions/{id}/runs/{run}/tests/{test}/images/{path...}", s.testImage)
 	private("GET /sessions/{id}/runs/{run}/manual", s.showManual)
 	private("POST /sessions/{id}/runs/{run}/manual/{test}", s.saveManual)
 	private("POST /sessions/{id}/runs/{run}/finish", s.finishManual)

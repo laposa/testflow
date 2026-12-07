@@ -1,0 +1,58 @@
+{
+  "testCase": {
+    "name": "images",
+    "suite": "rewards",
+    "description": "Steps with images for the action and the result.",
+    "steps": [
+      {
+        "action": [
+          "Navigate to https://example.com/",
+          "Activate the `stw1a` scenario"
+        ],
+        "actionImages": [
+          {
+            "path": "images/stw1_scenario.png"
+          },
+          {
+            "path": "/docs/images/scenario-list.JPG",
+            "caption": "The scenario list after activation"
+          }
+        ],
+        "result": [
+          "The `stw1a` scenario is activated."
+        ],
+        "resultImages": [
+          {
+            "path": "images/stw1_state.webp"
+          }
+        ]
+      },
+      {
+        "action": [
+          "Scroll to the Games Carousel."
+        ],
+        "result": [
+          "The Games Carousel matches the expected state."
+        ],
+        "resultImages": [
+          {
+            "path": "images/carousel.png"
+          }
+        ]
+      },
+      {
+        "action": [
+          "Open the app."
+        ],
+        "result": [
+          "The app opens."
+        ]
+      }
+    ]
+  },
+  "warnings": [
+    "Step 3, action_images: “The Home screen with the carousel visible” is not an image path (use caption for a description).",
+    "Step 3, action_images: “https://example.com/home.png” is not a path in the repository.",
+    "Step 3, action_images: the image on line 23 has no path."
+  ]
+}

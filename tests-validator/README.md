@@ -26,6 +26,30 @@ npm run validate -- [directory1] [directory2] ...
 
 Replace `[directory1]`, `[directory2]`, etc., with the root paths of the directories you want to validate.
 
+## Step images
+
+A step can show images with its action and its expected result:
+
+```yaml
+steps:
+  - action:
+      - Activate the `stw1a` scenario
+    action_images:
+      - images/stw1a_scenario.png
+    result:
+      - The current month competition is active.
+    result_images:
+      - images/stw1a_home.png
+      - path: images/stw1a_carousel.png
+        caption: The Games Carousel in the StW state
+```
+
+Each entry is an image path (png, jpg, jpeg, gif, webp, avif or svg), relative to the test case's
+directory or, with a leading `/`, to the repository root (the directory the validator runs in). Use
+`{ path, caption }` when an image needs a description: text in an image list is an error. The
+validator also checks that each image exists and reports unknown step keys, such as a misspelled
+`result_images`.
+
 ## Config
 
 You can specify the paths to yaml files along with the extension in `config.js` file

@@ -1,0 +1,26 @@
+name: images
+suite: rewards
+description: Steps with images for the action and the result.
+steps:
+  - action:
+      - Navigate to https://example.com/
+      - Activate the `stw1a` scenario
+    action_images:
+      - images/stw1_scenario.png
+      - path: /docs/images/scenario-list.JPG
+        caption: The scenario list after activation
+    result:
+      - The `stw1a` scenario is activated.
+    result_images:
+      - images/stw1_state.webp
+  - action: Scroll to the Games Carousel.
+    result: The Games Carousel matches the expected state.
+    result_images: images/carousel.png
+  - action: Open the app.
+    action_images:
+      - The Home screen with the carousel visible
+      - https://example.com/home.png
+      - path: ""
+        caption: No path
+    result: The app opens.
+    result_images:
