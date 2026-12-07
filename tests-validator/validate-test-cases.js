@@ -1,5 +1,7 @@
 const validateSchema = require('.');
 const yamlFiles = require('./load-yaml-files');
+const { utils } = require('./lib');
+const { validateSteps } = require('./lib/steps');
 
 const tcdSchema = {
     name: { type: String, required: true },
@@ -9,7 +11,11 @@ const tcdSchema = {
         {
             action: [{ type: String, required: true }],
             input: { required: false },
-            result: [{ type: String, required: true }]
+            result: [{ type: String, required: true }],
+            // Lists of image paths or { path, caption }, checked by
+            // validateSteps.
+            action_images: { required: false },
+            result_images: { required: false }
         }
     ],
 }
@@ -17,8 +23,15 @@ let schemaErrors = [];
 
 yamlFiles.forEach(yaml => {
     console.log(`checking ${yaml}`);
-    const errors = validateSchema(yaml, { schema: tcdSchema });
-    if(errors && errors.length) schemaErrors.push({ file: yaml, errors: errors});
+    let errors = validateSchema(yaml, { schema: tcdSchema }) || [];
+    let content = null;
+    try { content = utils.loadContent(yaml); } catch (e) { /* reported by validateSchema */ }
+    if (content) {
+        const stepErrors = validateSteps(content, yaml);
+        stepErrors.forEach(err => console.log(`  ${err.message}`));
+        errors = errors.concat(stepErrors);
+    }
+    if(errors.length) schemaErrors.push({ file: yaml, errors: errors});
 });
 
 process.on('exit', () => {

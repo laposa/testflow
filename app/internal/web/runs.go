@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"net/http"
 	"strconv"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/laposa/testflow/app-go/internal/github"
 	"github.com/laposa/testflow/app-go/internal/runs"
 	"github.com/laposa/testflow/app-go/internal/store"
+	"github.com/laposa/testflow/app-go/internal/testcase"
 	"github.com/laposa/testflow/app-go/internal/web/views"
 )
 
@@ -283,41 +285,94 @@ func (s *server) loadRun(w http.ResponseWriter, r *http.Request) (store.TestSess
 // plain text (legacy: SessionRunController::showTestFile). Before GitHub
 // reported a commit, the session's discovery commit is used.
 func (s *server) testFile(w http.ResponseWriter, r *http.Request) {
-	ts, d, svc, ok := s.loadRun(w, r)
+	ts, d, svc, test, ok := s.loadRunTest(w, r)
 	if !ok {
 		return
 	}
-	testID, ok := pathID(w, r, "test")
-	if !ok {
-		return
-	}
-	var test *store.Test
-	for _, suite := range svc.Suites {
-		for i := range suite.Tests {
-			if suite.Tests[i].ID == testID {
-				test = &suite.Tests[i]
-			}
-		}
-	}
-	if test == nil {
-		http.NotFound(w, r)
-		return
-	}
-	ref := d.CommitSHA
-	if ref == "" {
-		ref = svc.CommitSHA
-	}
-	b, err := s.TestFiles.File(r.Context(), svc.RepositoryName, test.Path, ref)
+	b, err := s.TestFiles.File(r.Context(), svc.RepositoryName, test.Path, runRef(d, svc))
 	switch {
 	case errors.Is(err, github.ErrNotFound):
 		http.NotFound(w, r)
 		return
 	case err != nil:
-		s.Logger.WarnContext(r.Context(), "load test file failed", "session.id", ts.ID, "test.id", testID, "err", err)
+		s.Logger.WarnContext(r.Context(), "load test file failed", "session.id", ts.ID, "test.id", test.ID, "err", err)
 		http.Error(w, msgFileFailed, http.StatusBadGateway)
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	setRefCache(w, d)
+	_, _ = w.Write(b)
+}
+
+// imageCSP is the Content-Security-Policy of a served image. An SVG opened
+// on its own is a document: it gets no scripts, and no requests anywhere.
+const imageCSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+
+// testImage serves an image of a manual test case at the run's commit:
+// GET /sessions/{id}/runs/{run}/tests/{test}/images/{path...}, where path
+// is the repository path that testcase.ResolveImage gives. Only supported
+// image types are served.
+func (s *server) testImage(w http.ResponseWriter, r *http.Request) {
+	ts, d, svc, test, ok := s.loadRunTest(w, r)
+	if !ok {
+		return
+	}
+	p := r.PathValue("path")
+	ctype := testcase.ImageType(p)
+	if !fs.ValidPath(p) || ctype == "" {
+		http.NotFound(w, r)
+		return
+	}
+	b, err := s.TestFiles.File(r.Context(), svc.RepositoryName, p, runRef(d, svc))
+	switch {
+	case errors.Is(err, github.ErrNotFound):
+		http.NotFound(w, r)
+		return
+	case err != nil:
+		s.Logger.WarnContext(r.Context(), "load test image failed", "session.id", ts.ID, "test.id", test.ID,
+			"path", p, "err", err)
+		http.Error(w, msgFileFailed, http.StatusBadGateway)
+		return
+	}
+	w.Header().Set("Content-Type", ctype)
+	w.Header().Set("Content-Security-Policy", imageCSP)
+	setRefCache(w, d)
+	_, _ = w.Write(b)
+}
+
+// loadRunTest is loadRun with the {test} of the run's service; another
+// test is a 404.
+func (s *server) loadRunTest(w http.ResponseWriter, r *http.Request) (store.TestSession, store.RunDetail, store.Service, store.Test, bool) {
+	ts, d, svc, ok := s.loadRun(w, r)
+	if !ok {
+		return store.TestSession{}, store.RunDetail{}, store.Service{}, store.Test{}, false
+	}
+	testID, ok := pathID(w, r, "test")
+	if !ok {
+		return store.TestSession{}, store.RunDetail{}, store.Service{}, store.Test{}, false
+	}
+	for _, suite := range svc.Suites {
+		for _, t := range suite.Tests {
+			if t.ID == testID {
+				return ts, d, svc, t, true
+			}
+		}
+	}
+	http.NotFound(w, r)
+	return store.TestSession{}, store.RunDetail{}, store.Service{}, store.Test{}, false
+}
+
+// runRef is the commit a run's test files are read at: the run's, or the
+// session's discovery commit before GitHub reported one.
+func runRef(d store.RunDetail, svc store.Service) string {
+	if d.CommitSHA != "" {
+		return d.CommitSHA
+	}
+	return svc.CommitSHA
+}
+
+// setRefCache sets Cache-Control for a file read at runRef.
+func setRefCache(w http.ResponseWriter, d store.RunDetail) {
 	if d.CommitSHA != "" {
 		// The file at a commit never changes.
 		w.Header().Set("Cache-Control", "private, max-age=3600")
@@ -326,7 +381,6 @@ func (s *server) testFile(w http.ResponseWriter, r *http.Request) {
 		// own, which the same URL then serves.
 		w.Header().Set("Cache-Control", "no-cache")
 	}
-	_, _ = w.Write(b)
 }
 
 // pageError answers a failed full-page request: ErrNotFound is a 404,

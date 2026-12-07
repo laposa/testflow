@@ -160,6 +160,70 @@ func TestManualWizard(t *testing.T) {
 	}
 }
 
+func TestManualImages(t *testing.T) {
+	e, cookie := manualEnv(t)
+	e.files.files["m/reset.manual.yaml@disc"] = `name: reset
+suite: auth
+description: Reset the password.
+steps:
+  - action: [ "Open the page" ]
+    action_images:
+      - img/open page.png
+      - path: /shared/form.svg
+        caption: The <reset> form
+    result: [ "It opens" ]
+    result_images:
+      - ../../outside.png
+      - A description, not a path
+`
+	e.files.files["m/img/open page.png@disc"] = "PNG"
+	e.files.files["shared/form.svg@disc"] = "<svg/>"
+	e.files.files["m/notes.txt@disc"] = "text"
+
+	body := getHTMX(e, "/sessions/3/runs/20/manual?test=3", cookie).Body.String()
+	assertContains(t, body,
+		// Action images are in the action cell, after the action.
+		`<td>Open the page<div class="step-images" aria-label="Step 1 action images" role="group">`+
+			`<figure class="step-image"><a href="/sessions/3/runs/20/tests/43/images/m/img/open%20page.png" target="_blank" rel="noopener" data-image-viewer title="open page.png">`+
+			`<img src="/sessions/3/runs/20/tests/43/images/m/img/open%20page.png" alt="open page.png" width="200" loading="lazy" decoding="async"></a></figure>`+
+			`<figure class="step-image"><a href="/sessions/3/runs/20/tests/43/images/shared/form.svg" target="_blank" rel="noopener" data-image-viewer title="The &lt;reset&gt; form">`+
+			`<img src="/sessions/3/runs/20/tests/43/images/shared/form.svg" alt="The &lt;reset&gt; form" width="200" loading="lazy" decoding="async"></a>`+
+			`<figcaption>The &lt;reset&gt; form</figcaption></figure></div></td>`,
+		// Result images are in the result cell.
+		`<td><ul class="bullet-list"><li>It opens</li></ul><div class="step-images" aria-label="Step 1 expected result images" role="group">`+
+			`<figure class="step-image"><p class="error">The image “../../outside.png” is outside the repository.</p></figure></div></td>`,
+		// Text in an image list is a warning.
+		`Step 1, result_images: “A description, not a path” is not an image path (use caption for a description).`,
+	)
+
+	rec := get(e.h, "/sessions/3/runs/20/tests/43/images/m/img/open%20page.png", cookie)
+	if rec.Code != http.StatusOK || rec.Body.String() != "PNG" || rec.Header().Get("Content-Type") != "image/png" ||
+		rec.Header().Get("Cache-Control") != "private, max-age=3600" {
+		t.Errorf("png: status = %d, type = %q, cache = %q, body = %q", rec.Code, rec.Header().Get("Content-Type"),
+			rec.Header().Get("Cache-Control"), rec.Body.String())
+	}
+	rec = get(e.h, "/sessions/3/runs/20/tests/43/images/shared/form.svg", cookie)
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "image/svg+xml" ||
+		rec.Header().Get("Content-Security-Policy") != imageCSP {
+		t.Errorf("svg: status = %d, type = %q, csp = %q", rec.Code, rec.Header().Get("Content-Type"),
+			rec.Header().Get("Content-Security-Policy"))
+	}
+	for target, want := range map[string]int{
+		"/sessions/3/runs/20/tests/43/images/m/notes.txt":     http.StatusNotFound, // not an image
+		"/sessions/3/runs/20/tests/43/images/m/missing.png":   http.StatusNotFound, // not on GitHub
+		"/sessions/3/runs/20/tests/99/images/m/img/a.png":     http.StatusNotFound, // not a test of the run
+		"/sessions/4/runs/20/tests/43/images/shared/form.svg": http.StatusNotFound,
+	} {
+		if rec := get(e.h, target, cookie); rec.Code != want {
+			t.Errorf("%s: status = %d, want %d", target, rec.Code, want)
+		}
+	}
+	e.files.err = errors.New("timeout")
+	if rec := get(e.h, "/sessions/3/runs/20/tests/43/images/m/other.png", cookie); rec.Code != http.StatusBadGateway {
+		t.Errorf("GitHub error: status = %d, want 502", rec.Code)
+	}
+}
+
 func TestManualSave(t *testing.T) {
 	e, cookie := manualEnv(t)
 

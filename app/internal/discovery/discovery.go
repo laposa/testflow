@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/laposa/testflow/app-go/internal/github"
+	"github.com/laposa/testflow/app-go/internal/testcase"
 )
 
 // Defaults for Config.
@@ -343,7 +344,7 @@ func (d *Discoverer) repository(ctx context.Context, r github.Repository) (*Repo
 			}
 			suite := Suite{Name: su.Name, Path: su.Path}
 			for _, e := range entries {
-				if hidden(e.Name) {
+				if hidden(e.Name) || !testFile(e) {
 					continue
 				}
 				suite.Tests = append(suite.Tests, Test{Key: TestKey(r.ID, e.Path), Name: e.Name, Path: e.Path})
@@ -397,6 +398,13 @@ func (d *Discoverer) dirs(ctx context.Context, repo, path, ref string) ([]github
 		}
 	}
 	return out, nil
+}
+
+// testFile reports whether a suite entry can be a test: a file that is not
+// an image. Folders and images in a suite, such as images/ holding the
+// pictures of manual test steps, are not tests.
+func testFile(e github.ContentEntry) bool {
+	return e.Type != "dir" && testcase.ImageType(e.Name) == ""
 }
 
 // hidden reports entries to skip, such as _utils (legacy parity).

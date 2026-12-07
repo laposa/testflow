@@ -80,3 +80,29 @@ func TestWarnings(t *testing.T) {
 		t.Errorf("other name: %v", w)
 	}
 }
+
+func TestResolveImage(t *testing.T) {
+	const test = "tests/manual/login.manual.yaml"
+	for _, c := range []struct {
+		img, want string
+		ok        bool
+	}{
+		{"images/a.png", "tests/manual/images/a.png", true},
+		{"./a.PNG", "tests/manual/a.PNG", true},
+		{"../shared/a.jpg", "tests/shared/a.jpg", true},
+		{"/docs/a.svg", "docs/a.svg", true},
+		{"//docs/a.gif", "docs/a.gif", true},
+		{"../../../a.png", "", false},
+		{"/../a.png", "", false},
+		{"images/a.txt", "", false},
+		{"images/", "", false},
+	} {
+		got, ok := ResolveImage(test, c.img)
+		if got != c.want || ok != c.ok {
+			t.Errorf("ResolveImage(%q) = %q, %v; want %q, %v", c.img, got, ok, c.want, c.ok)
+		}
+	}
+	if got, ok := ResolveImage("root.manual.yaml", "a.png"); got != "a.png" || !ok {
+		t.Errorf("test at the root: %q, %v", got, ok)
+	}
+}

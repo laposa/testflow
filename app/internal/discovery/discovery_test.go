@@ -128,6 +128,9 @@ func shopFake() *fakeGitHub {
 				"tests/web/tests/checkout/pay.cy.js",
 				"tests/web/tests/checkout/pay.manual.yaml",
 				"tests/web/tests/checkout/_helpers.js",
+				"tests/web/tests/checkout/images/pay.png", // step images: not tests
+				"tests/web/tests/checkout/pay.PNG",
+				"tests/web/tests/images/home.png", // a suite of images only: dropped
 				"tests/web/tests/_utils/x.js",
 				"tests/web/tests/account/login.cy.js",
 				"tests/mobile/tests/login/flow.yaml",

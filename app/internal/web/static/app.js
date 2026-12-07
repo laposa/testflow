@@ -210,6 +210,60 @@
     });
 })();
 
+// Step image viewer. A thumbnail in a manual test step links to the full
+// image (a new tab without JS); this shows it in a modal <dialog> instead,
+// as large as the viewport allows. The dialog is made on first use and
+// stacks above the wizard's dialog, so Escape closes only the image.
+(function () {
+    let dialog = null;
+    let image = null;
+    let caption = null;
+
+    function make() {
+        dialog = document.createElement('dialog');
+        dialog.className = 'image-dialog';
+        dialog.setAttribute('aria-label', 'Image');
+        const form = document.createElement('form');
+        form.method = 'dialog';
+        form.className = 'image-dialog-close';
+        const close = document.createElement('button');
+        close.type = 'submit';
+        close.className = 'close';
+        close.setAttribute('aria-label', 'Close');
+        close.textContent = '×';
+        form.append(close);
+        image = document.createElement('img');
+        caption = document.createElement('p');
+        caption.className = 'image-dialog-caption';
+        dialog.append(form, image, caption);
+        document.body.append(dialog);
+
+        // The dialog has no padding, so a click on it is on the backdrop.
+        dialog.addEventListener('click', function (e) {
+            if (e.target === dialog) dialog.close();
+        });
+        // Stop loading a large image that is no longer shown.
+        dialog.addEventListener('close', function () {
+            image.removeAttribute('src');
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        const link = e.target instanceof Element && e.target.closest('a[data-image-viewer]');
+        // Keep the browser's own handling for a new tab or window.
+        if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (!dialog) make();
+        const thumb = link.querySelector('img');
+        const figcaption = link.closest('figure') && link.closest('figure').querySelector('figcaption');
+        image.alt = thumb ? thumb.alt : '';
+        image.src = link.href;
+        caption.textContent = figcaption ? figcaption.textContent : '';
+        caption.hidden = !figcaption;
+        dialog.showModal();
+    });
+})();
+
 // Copy a test input's value (legacy: copyValueToClipboard). The button
 // says "Copied" for two seconds through a class.
 (function () {

@@ -195,11 +195,7 @@ func (s *server) renderManual(w http.ResponseWriter, r *http.Request, status int
 // result (spec §8.8).
 func (s *server) loadTestCase(ctx context.Context, v *views.ManualRunView) {
 	t := v.Tests[v.Index]
-	ref := v.Run.CommitSHA
-	if ref == "" {
-		ref = v.Service.CommitSHA
-	}
-	b, err := s.TestFiles.File(ctx, v.Service.RepositoryName, t.Path, ref)
+	b, err := s.TestFiles.File(ctx, v.Service.RepositoryName, t.Path, runRef(v.Run, v.Service))
 	switch {
 	case errors.Is(err, github.ErrNotFound):
 		v.LoadError = msgCaseMissing
