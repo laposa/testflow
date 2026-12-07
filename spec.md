@@ -309,7 +309,9 @@ Legacy: `app/Actions/Github/FetchTests.php`.
    (`GET /repos/{repo}/commits/master`). Its SHA pins everything that follows.
 3. Walk the contents API: `tests/{service}/tests/{suite}/{test}`, at most 3 levels.
    Skip entries whose name starts with `_`. Services and suites are directories
-   (files such as `tests/README.md` are ignored); every entry of a suite is a test.
+   (files such as `tests/README.md` are ignored); every file of a suite is a test,
+   except images (the types of step images, §8.8). Folders in a suite, such as
+   `images/`, are not tests.
    Repositories without `master`, without commits, or without `tests/` are skipped,
    as are services without `tests/` and empty suites.
 4. Match each service to the workflow whose file name is `run-tests-{service}.yaml`
