@@ -1252,9 +1252,8 @@ header {
         gap: 0.25rem;
     }
 
-    input {
-        width: 60px;
-        text-align: right;
+    select {
+        max-width: 100%;
         font-size: 1rem;
     }
 
