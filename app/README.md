@@ -66,7 +66,7 @@ at any other toolchain.
 
 ## Common tasks
 
-All commands run from `app-go/`.
+All commands run from `app/`.
 
 | Command                               | What it does                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |

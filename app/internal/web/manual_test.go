@@ -120,7 +120,8 @@ func TestManualWizard(t *testing.T) {
 	}
 	assertContains(t, rec.Body.String(),
 		`<form method="get" action="/sessions/3/runs/20/manual" class="pages" hx-get="/sessions/3/runs/20/manual" hx-target="#manual-run-content" hx-swap="innerHTML" hx-trigger="submit, change" hx-sync="this:replace">`,
-		`<input type="number" name="test" class="test-pagination-input" min="1" max="3" value="2"`,
+		`<select name="test" class="test-pagination-select" aria-label="Test"><option value="1">1. auth / `,
+		`<option value="2" selected>2. auth / logout.manual.yaml</option>`,
 		`<a class="prev" href="/sessions/3/runs/20/manual?test=1" hx-get="/sessions/3/runs/20/manual?test=1"`,
 		`<span title="suite">auth</span> / <span title="test name">logout.manual.yaml</span>`,
 		`The test case could not be read (test case: yaml:`,

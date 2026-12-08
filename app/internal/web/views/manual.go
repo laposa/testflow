@@ -120,8 +120,8 @@ func submitLabel(v ManualRunView) string {
 	return "Submit"
 }
 
-// pagination is the legacy "‹ page / total ›" bar: links, and a GET form
-// whose number field jumps to a test.
+// pagination is the "‹ test ›" bar: links, and a GET form whose dropdown
+// jumps to a test.
 func pagination(v ManualRunView) g.Node {
 	url := v.base() + "/manual"
 	link := func(class, label string, index int) g.Node {
@@ -134,18 +134,31 @@ func pagination(v ManualRunView) g.Node {
 	}
 	return h.Nav(h.Class("test-pagination"), g.Attr("aria-label", "Tests"),
 		link("prev", "Previous test", v.Index-1),
-		// Enter fires change and submit: htmx handles both (and cancels the
-		// normal submit, which would leave the dialog), and replace keeps
-		// only the last request.
+		// Picking a test fires change: htmx loads it (replace keeps only the
+		// last request). Without JS the Go button submits the form.
 		h.Form(h.Method("get"), h.Action(url), h.Class("pages"),
 			hx.Get(url), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"), hx.Trigger("submit, change"),
 			hx.Sync("this:replace"),
-			h.Input(h.Type("number"), h.Name("test"), h.Class("test-pagination-input"), h.Min("1"),
-				h.Max(strconv.Itoa(len(v.Tests))), h.Value(strconv.Itoa(v.Index+1)), g.Attr("aria-label", "Test number")),
-			g.Text(" / "+strconv.Itoa(len(v.Tests))),
+			testSelect(v),
+			h.NoScript(h.Button(h.Type("submit"), g.Text("Go"))),
 		),
 		link("next", "Next test", v.Index+1),
 	)
+}
+
+// testSelect is the pagination dropdown: one option per test, its value
+// the test number and its label "n. suite / name".
+func testSelect(v ManualRunView) g.Node {
+	options := make(g.Group, len(v.Tests))
+	for i, t := range v.Tests {
+		n := strconv.Itoa(i + 1)
+		label := t.Name
+		if suite := suiteOf(v.Service, t.ID); suite != "" {
+			label = suite + " / " + t.Name
+		}
+		options[i] = h.Option(h.Value(n), g.If(i == v.Index, h.Selected()), g.Text(n+". "+label))
+	}
+	return h.Select(h.Name("test"), h.Class("test-pagination-select"), g.Attr("aria-label", "Test"), options)
 }
 
 // testCaseHeading is "suite / name" and the description, from the file
