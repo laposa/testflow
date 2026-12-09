@@ -128,7 +128,8 @@ func pagination(v ManualRunView) g.Node {
 }
 
 // testSelect is the pagination dropdown: "Search …", then one option per
-// test, its value the test number and its label "n. suite / name". app.js
+// test, its value the test number and its label "n. suite / name" with
+// underscores shown as spaces. app.js
 // swaps the dropdown for a text field with these tests as a datalist when
 // "Search …" is chosen; without JS that choice opens the first open test.
 func testSelect(v ManualRunView) g.Node {
@@ -139,6 +140,8 @@ func testSelect(v ManualRunView) g.Node {
 		if suite := suiteOf(v.Service, t.ID); suite != "" {
 			label = suite + " / " + t.Name
 		}
+		// Underscores read as spaces (login_with_email → login with email).
+		label = strings.ReplaceAll(label, "_", " ")
 		options[i] = h.Option(h.Value(n), g.If(i == v.Index, h.Selected()), g.Text(n+". "+label))
 	}
 	return h.Select(h.Name("test"), h.Class("test-pagination-select"), g.Attr("aria-label", "Test"),
