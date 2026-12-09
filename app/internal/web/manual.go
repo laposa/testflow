@@ -34,14 +34,10 @@ const (
 	msgCaseMissing    = "The test case is not in the repository at this commit. You can still record the result."
 )
 
-// ManualFinishedEvent is the HX-Trigger event of a manual run finished from
-// the wizard; app.js closes the dialog on it.
-const ManualFinishedEvent = "manual-run-finished"
-
 // showManual answers GET /sessions/{id}/runs/{run}/manual: the wizard at
 // ?test={n} (1-based), or at the first test without a result (spec §8.7;
-// legacy: ManualTestRun::loadRun). htmx gets the wizard to put into the
-// dialog, a normal request the wizard page.
+// legacy: ManualTestRun::loadRun). htmx gets the wizard block, a normal
+// request the wizard page.
 func (s *server) showManual(w http.ResponseWriter, r *http.Request) {
 	ts, d, svc, ok := s.loadManualRun(w, r)
 	if !ok {
@@ -120,7 +116,6 @@ func (s *server) saveManual(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, base, http.StatusSeeOther)
 			return
 		}
-		w.Header().Set("HX-Trigger", ManualFinishedEvent)
 		v.Run.Status = store.RunSuccess
 		s.renderManual(w, r, http.StatusOK, ts, v)
 		return

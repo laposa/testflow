@@ -180,9 +180,8 @@ func TestSessionPageRunList(t *testing.T) {
 		`formaction="/sessions/3/runs/sync" formnovalidate hx-post="/sessions/3/runs/sync" hx-target="#runs" hx-swap="outerHTML" hx-indicator="#runs-loading"`,
 		`<div id="runs-loading" class="loading-overlay relative htmx-indicator" role="status" aria-label="Checking GitHub for the runs"><svg`,
 	)
-	// Nothing syncs, so no polling, only the refresh event; older runs are
-	// collapsed.
-	assertContains(t, body, `<div id="runs" class="runs" hx-get="/sessions/3/runs" hx-trigger="runs-refresh from:body" hx-include="#runs-form" hx-swap="outerHTML">`)
+	// Nothing syncs, so no polling; older runs are collapsed.
+	assertContains(t, body, `<div id="runs" class="runs"><form id="runs-form"`)
 	assertNotContains(t, body, `every 30s`, `/sessions/3/runs/5`)
 }
 
@@ -192,7 +191,7 @@ func TestRunListPollsWhileSyncing(t *testing.T) {
 		e.runs.runs[3]...)
 	body := get(e.h, "/sessions/3", cookie).Body.String()
 	assertContains(t, body,
-		`<div id="runs" class="runs" hx-get="/sessions/3/runs" hx-trigger="every 30s, runs-refresh from:body" hx-include="#runs-form" hx-swap="outerHTML">`,
+		`<div id="runs" class="runs" hx-get="/sessions/3/runs" hx-trigger="every 30s" hx-include="#runs-form" hx-swap="outerHTML">`,
 		`<span class="running">Queued</span>`)
 
 	// Picked up by a runner: running.

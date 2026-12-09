@@ -93,11 +93,11 @@ func TestManualRunList(t *testing.T) {
 	body := get(e.h, "/sessions/3", cookie).Body.String()
 	assertContains(t, body,
 		`<span class="running">In progress</span>`,
-		`<a href="/sessions/3/runs/20/manual" class="button filled" data-manual-run hx-get="/sessions/3/runs/20/manual" hx-target="#manual-run-content" hx-swap="innerHTML">Complete manual tests</a>`,
+		`<a href="/sessions/3/runs/20/manual" class="button filled">Complete manual tests</a>`,
 		`formaction="/sessions/3/runs/20/finish" formnovalidate hx-post="/sessions/3/runs/20/finish" hx-target="#runs" hx-swap="outerHTML" hx-confirm="Finish run 20? Tests without a result are marked as skipped.">Mark run as finished</button>`,
-		`<dialog id="manual-run" class="manual-dialog" aria-label="Manual run">`,
-		`<div id="manual-run-content"><div class="loading"><div class="loading-overlay relative"`,
 	)
+	// The wizard opens as its own page, not in a dialog.
+	assertNotContains(t, body, `<dialog id="manual-run"`, "hx-get=\"/sessions/3/runs/20/manual\"")
 	// Manual runs are not synced: no polling.
 	assertNotContains(t, body, "every 30s")
 
@@ -249,10 +249,10 @@ func TestManualSave(t *testing.T) {
 		t.Errorf("non-htmx save = %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 
-	// The last test finishes the run and tells app.js to close the dialog.
+	// The last test finishes the run and links to the results.
 	rec = postHTMX(e, "/sessions/3/runs/20/manual/43", url.Values{"result": {"pass"}}, cookie)
-	if rec.Code != http.StatusOK || rec.Header().Get("HX-Trigger") != ManualFinishedEvent || len(e.manual.finished) != 1 {
-		t.Errorf("last: status = %d, trigger = %q, finished = %v", rec.Code, rec.Header().Get("HX-Trigger"), e.manual.finished)
+	if rec.Code != http.StatusOK || len(e.manual.finished) != 1 {
+		t.Errorf("last: status = %d, finished = %v", rec.Code, e.manual.finished)
 	}
 	assertContains(t, rec.Body.String(), "Run #20 for shop/web (manual) is finished.", `href="/sessions/3/runs/20"`)
 	rec = postForm(e.h, "/sessions/3/runs/20/manual/43", url.Values{"result": {"pass"}}, cookie)
