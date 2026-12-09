@@ -13,13 +13,9 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// ManualDialogID is the session page's dialog that holds the manual run
-// wizard; ManualContentID is the block inside it (and on the wizard page)
-// that the wizard's requests replace.
-const (
-	ManualDialogID  = "manual-run"
-	ManualContentID = "manual-run-content"
-)
+// ManualContentID is the block of the wizard page that the wizard's
+// requests replace.
+const ManualContentID = "manual-run-content"
 
 // ManualRunView is the manual run wizard at one test (spec §8.7).
 type ManualRunView struct {
@@ -43,28 +39,13 @@ func (v ManualRunView) base() string {
 	return "/sessions/" + id(v.SessionID) + "/runs/" + id(v.Run.ID)
 }
 
-// ManualRunPage is the wizard as a page, used without JS. The dialog on the
-// session page shows the same block.
+// ManualRunPage is the wizard page; htmx replaces its #manual-run-content
+// as the tester moves through the tests.
 func ManualRunPage(p Page, ts store.TestSession, v ManualRunView) g.Node {
 	return Layout(p,
 		Section(ts.Name, true,
 			h.P(h.A(h.Href("/sessions/"+id(ts.ID)), g.Text("← Back to the session"))),
 			h.Div(h.ID(ManualContentID), ManualRun(v)),
-		),
-	)
-}
-
-// ManualDialog is the empty wizard dialog of the session page. A "Complete
-// manual tests" link loads the wizard into it with htmx and app.js opens
-// it; closing it refreshes the run list.
-func ManualDialog() g.Node {
-	return h.Dialog(h.ID(ManualDialogID), h.Class("manual-dialog"), g.Attr("aria-label", "Manual run"),
-		h.Div(h.Class("manual-dialog-body"),
-			h.Form(h.Method("dialog"), h.Class("manual-dialog-close"),
-				h.Button(h.Type("submit"), h.Class("close"), g.Attr("aria-label", "Close"), g.Text("×")),
-			),
-			// Shown until the wizard arrives; app.js puts it back on open.
-			h.Div(h.ID(ManualContentID), h.Div(h.Class("loading"), LoadingOverlay("", "Loading the test", true))),
 		),
 	)
 }

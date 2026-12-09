@@ -391,7 +391,7 @@ Legacy: `app/Actions/Session/CreateSession.php`.
 
 The session page shows the name, environment, issuer and creation time, and the
 selected tests in a `<details>` ("Selected tests (n)"), listed by service display
-name, suite and test. The run list (§8.5) and the manual run dialog (§8.7) sit
+name, suite and test. The run list (§8.5) sits
 above them, and the report links (§8.11) below. Then come the reviews block and
 the comment form with the activity feed (§8.9).
 
@@ -618,12 +618,12 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
   buttons "Complete manual tests" and "Mark run as finished" (with a confirm).
   Manual runs are never synced, so they do not make the list poll.
 - **Wizard** (`GET /sessions/{id}/runs/{run}/manual`, legacy `ManualTestRun` in a
-  modal). "Complete manual tests" loads it with htmx into a `<dialog>` on the
-  session page, which `app.js` opens (spinner until it arrives); without JS the
-  link opens the same wizard as a page, which the run page also links to. It
-  shows one test at a time, with ‹ › links and a "N / total" number field (a GET
-  form, `?test=N`, clamped to the range; htmx sends it on change and on Enter, so
-  Enter never leaves the session page). It opens at the first test without a
+  modal). "Complete manual tests", on the session page and the run page, is a
+  plain link that opens the wizard as its own page (not a dialog, unlike
+  legacy). It shows one test at a time, with ‹ › links and a dropdown of the
+  tests ("N. suite / name"; a GET form, `?test=N`, clamped to the range; htmx
+  sends it on change, and a `<noscript>` "Go" button submits it without JS).
+  `app.js` scrolls to the top when a new test arrives. It opens at the first test without a
   result (the first test if all have one). Each test shows the parsed test case
   (§8.8), loaded from GitHub at the run's commit through a small in-memory cache
   (a file at a commit never changes; legacy cached each case for an hour). The
@@ -650,11 +650,8 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
   `finished_at=now()`, and logs `manual_run_finished`: "Finished run {id} for
   {service} with {p} passed and {f} failed tests". Both entries carry
   `metadata.run_id` (a "Show run" link). After the last test the wizard says the
-  run is finished and sends `HX-Trigger: manual-run-finished`; `app.js` then closes
-  the dialog. Without JS it redirects to the session.
-- Closing the dialog sends a `runs-refresh` event to `<body>`, which the run list
-  listens for (`hx-trigger="runs-refresh from:body"`, besides the 30 s poll while
-  runs sync), so the counts update.
+  run is finished and links to the run page. Without JS it redirects to the
+  session.
 - The run page of a manual run says it is "still in progress" until finished and
   never marks tests "not found".
 
@@ -880,18 +877,18 @@ Legacy: `resources/views/sessions/report.blade.php`.
   indicator CSS at runtime by default. The layout turns this off
   (`<meta name="htmx-config" content='{"includeIndicatorCSS":false}'>`) and
   `app.css` carries those rules instead, so the CSP stays self-only (§9).
-  Used for the run-list polling, the manual run wizard (in a `<dialog>`),
+  Used for the run-list polling, the manual run wizard,
   comment/review forms, and expanding older runs per service (`hx-get` loads them).
 - No Alpine.js or other client framework (D17). Prefer, in this order:
   1. native HTML: `<details>/<summary>` for show/hide sections (selected tests,
      JUnit results, run log, and each repository/service/suite level of the test
-     tree), `<dialog>` + `showModal()` for the manual run wizard
+     tree), `<dialog>` + `showModal()` for the run page's test file
      (Escape, focus trap and backdrop come from the browser);
   2. htmx for anything that needs the server;
   3. a small plain-JS file (`internal/web/static/app.js`, no inline scripts, so it
-     fits the CSP in §9) for what's left: opening/closing the dialogs (the manual
-     run wizard, §8.7, and the run page's test file, §8.4), closing them on a click
-     outside, "select all" checkboxes in the test tree, disabling the submit button
+     fits the CSP in §9) for what's left: opening/closing the run page's test file
+     dialog (§8.4), closing it on a click outside, scrolling the manual run wizard
+     (§8.7) to the top on a new test, "select all" checkboxes in the test tree, disabling the submit button
      of a `data-submit-once` form once it is sent (§8.2), the run list's button
      label (§8.5), and in the wizard the step marks that pick Pass/Fail and the
      copy buttons of input values (§8.7), and the reports' Print button (§8.11). A group

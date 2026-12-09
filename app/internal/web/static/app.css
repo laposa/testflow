@@ -940,7 +940,7 @@ header {
 }
 
 /* ---- manual runs (legacy: components/runs/manual-test-form.css,
- * components/modal.css, the copy-to-clipboard rules of layout.css) ---- */
+ * the copy-to-clipboard rules of layout.css) ---- */
 
 .runs-list .actions {
     display: flex;
@@ -956,46 +956,6 @@ header {
         font-size: 13.3333px;
         line-height: normal;
         white-space: nowrap;
-    }
-}
-
-/* The wizard's dialog. It has no padding, so app.js treats a click on it as
- * a click on the backdrop. */
-.manual-dialog {
-    width: min(1280px, 90vw);
-    max-height: 90vh;
-    padding: 0;
-    border: none;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-
-    &::backdrop {
-        background: rgba(0, 0, 0, 0.6);
-    }
-
-    .manual-dialog-body {
-        position: relative;
-        padding: 24px;
-    }
-
-    .manual-dialog-close {
-        position: absolute;
-        top: 5px;
-        right: 5px;
-
-        .close {
-            padding: 0 0.5rem;
-            border: none;
-            background: none;
-            font-size: 48px;
-            line-height: 1;
-            color: var(--primary);
-            cursor: pointer;
-        }
-    }
-
-    .loading {
-        position: relative;
-        height: 160px;
     }
 }
 

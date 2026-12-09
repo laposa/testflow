@@ -153,42 +153,11 @@
     });
 })();
 
-// Manual run wizard (legacy: livewire/runs/manual-test-run in a modal). A
-// "Complete manual tests" link loads the wizard into the session page's
-// <dialog> with htmx; this opens the dialog with the spinner meanwhile.
-// When the run finishes (HX-Trigger manual-run-finished) the dialog closes,
-// and closing it reloads the run list for the new counts.
+// Manual run wizard page: a new test starts at the top of the page.
 (function () {
-    const dialog = document.getElementById('manual-run');
-    if (!dialog) return;
-    const content = document.getElementById('manual-run-content');
-    const spinner = content.firstElementChild && content.firstElementChild.cloneNode(true);
-
-    document.addEventListener('click', function (e) {
-        const link = e.target instanceof Element && e.target.closest('a[data-manual-run]');
-        // htmx prevents the default when it loads the link; otherwise (no
-        // htmx, or a new tab) the browser opens the wizard page.
-        if (!link || !e.defaultPrevented) return;
-        content.replaceChildren();
-        if (spinner) content.append(spinner.cloneNode(true));
-        dialog.showModal();
-    });
-
-    document.addEventListener('manual-run-finished', function () {
-        if (dialog.open) dialog.close();
-    });
-
-    // A new test starts at the top, as legacy scrolled the modal.
     document.addEventListener('htmx:after:swap', function (e) {
-        if (dialog.open && e.target instanceof Node && dialog.contains(e.target)) dialog.scrollTop = 0;
-    });
-
-    // The dialog has no padding, so a click on it is on the backdrop.
-    dialog.addEventListener('click', function (e) {
-        if (e.target === dialog) dialog.close();
-    });
-    dialog.addEventListener('close', function () {
-        document.body.dispatchEvent(new CustomEvent('runs-refresh'));
+        const content = document.getElementById('manual-run-content');
+        if (content && e.target instanceof Node && content.contains(e.target)) window.scrollTo(0, 0);
     });
 })();
 

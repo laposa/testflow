@@ -23,9 +23,6 @@ const (
 	RunsLoadingID = "runs-loading" // overlay while "Refresh now" checks GitHub
 )
 
-// RefreshEvent, sent to <body>, makes the run list reload.
-const RefreshEvent = "runs-refresh"
-
 // PollInterval is how often the session page polls the run list while
 // runs are syncing (spec §8.5).
 const PollInterval = "30s"
@@ -67,14 +64,14 @@ func RunList(v RunListView) g.Node {
 			selected++
 		}
 	}
-	// The block reloads itself on a runs-refresh event (app.js sends one
-	// when the manual run dialog closes) and, while runs sync, every 30 s.
-	trigger := RefreshEvent + " from:body"
+	// While runs sync, the block reloads itself every 30 s. Otherwise it
+	// has no hx-get, which would reload it on every click.
+	var poll g.Node
 	if v.Syncing() {
-		trigger = "every " + PollInterval + ", " + trigger
+		poll = g.Group{hx.Get(base + "/runs"), hx.Trigger("every " + PollInterval), hx.Include("#" + RunsFormID),
+			hx.Swap("outerHTML")}
 	}
-	return h.Div(h.ID(RunsID), h.Class("runs"),
-		hx.Get(base+"/runs"), hx.Trigger(trigger), hx.Include("#"+RunsFormID), hx.Swap("outerHTML"),
+	return h.Div(h.ID(RunsID), h.Class("runs"), poll,
 		h.Form(h.ID(RunsFormID), h.Method("post"), h.Action(base+"/runs"),
 			hx.Post(base+"/runs"), hx.Target("#"+RunsID), hx.Swap("outerHTML"), hx.Sync("this:drop"),
 			h.Div(h.ID(RunsErrorsID), h.Class("field-error"), h.Role("alert"), g.Map(v.Messages, ErrorText)),
@@ -203,15 +200,12 @@ func runWaiting(r store.Run) bool {
 }
 
 // manualActions are the legacy "Complete manual tests" and "Mark run as
-// finished" buttons. The first loads the wizard into the dialog (app.js
-// opens it), or opens the wizard page without JS. The second posts the run
-// list form to finish the run.
+// finished" buttons. The first opens the wizard page; the second posts the
+// run list form to finish the run.
 func manualActions(v RunListView, r store.Run) g.Node {
 	run := v.base() + "/runs/" + id(r.ID)
 	return h.Div(h.Class("actions"),
-		h.A(h.Href(run+"/manual"), h.Class("button filled"), g.Attr("data-manual-run"),
-			hx.Get(run+"/manual"), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"),
-			g.Text("Complete manual tests")),
+		h.A(h.Href(run+"/manual"), h.Class("button filled"), g.Text("Complete manual tests")),
 		h.Button(h.Type("submit"), h.Class("button"), h.FormAction(run+"/finish"), h.FormNoValidate(),
 			hx.Post(run+"/finish"), hx.Target("#"+RunsID), hx.Swap("outerHTML"),
 			hx.Confirm("Finish run "+id(r.ID)+"? Tests without a result are marked as skipped."),
