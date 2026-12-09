@@ -1250,9 +1250,14 @@ header {
     gap: 0.25rem;
   }
 
-  select {
+  select,
+  .test-pagination-search {
     max-width: 100%;
     font-size: 1rem;
+  }
+
+  .test-pagination-search {
+    width: 50rem;
   }
 
   .prev,

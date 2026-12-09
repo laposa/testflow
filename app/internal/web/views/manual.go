@@ -127,10 +127,12 @@ func pagination(v ManualRunView) g.Node {
 	)
 }
 
-// testSelect is the pagination dropdown: one option per test, its value
-// the test number and its label "n. suite / name".
+// testSelect is the pagination dropdown: "Search …", then one option per
+// test, its value the test number and its label "n. suite / name". app.js
+// swaps the dropdown for a text field with these tests as a datalist when
+// "Search …" is chosen; without JS that choice opens the first open test.
 func testSelect(v ManualRunView) g.Node {
-	options := make(g.Group, len(v.Tests))
+	options := make(g.Group, len(v.Tests), len(v.Tests)+1)
 	for i, t := range v.Tests {
 		n := strconv.Itoa(i + 1)
 		label := t.Name
@@ -139,7 +141,8 @@ func testSelect(v ManualRunView) g.Node {
 		}
 		options[i] = h.Option(h.Value(n), g.If(i == v.Index, h.Selected()), g.Text(n+". "+label))
 	}
-	return h.Select(h.Name("test"), h.Class("test-pagination-select"), g.Attr("aria-label", "Test"), options)
+	return h.Select(h.Name("test"), h.Class("test-pagination-select"), g.Attr("aria-label", "Test"),
+		h.Option(h.Value(""), g.Text("Search …")), options)
 }
 
 // testCaseHeading is the description from the file, when it parsed, and
