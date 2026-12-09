@@ -623,7 +623,11 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
   legacy). It shows one test at a time, with ‹ › links and a dropdown of the
   tests ("N. suite / name"; a GET form, `?test=N`, clamped to the range; htmx
   sends it on change, and a `<noscript>` "Go" button submits it without JS).
-  `app.js` scrolls to the top when a new test arrives. It opens at the first test without a
+  `app.js` scrolls to the top when a new test arrives. Each htmx answer that
+  shows a test sends `HX-Replace-Url: …/manual?test=N`, so the address bar names
+  the current test and a reload or a shared link opens it. It replaces the
+  history entry rather than pushing one, since htmx restores history with an
+  `HX-Request` that would get the fragment instead of the page. It opens at the first test without a
   result (the first test if all have one). Each test shows the parsed test case
   (§8.8), loaded from GitHub at the run's commit through a small in-memory cache
   (a file at a commit never changes; legacy cached each case for an hour). The
