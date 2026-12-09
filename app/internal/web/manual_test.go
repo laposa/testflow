@@ -124,7 +124,7 @@ func TestManualWizard(t *testing.T) {
 	}
 	assertContains(t, rec.Body.String(),
 		`<form method="get" action="/sessions/3/runs/20/manual" class="pages" hx-get="/sessions/3/runs/20/manual" hx-target="#manual-run-content" hx-swap="innerHTML" hx-trigger="submit, change" hx-sync="this:replace">`,
-		`<select name="test" class="test-pagination-select" aria-label="Test"><option value="1">1. auth / `,
+		`<select name="test" class="test-pagination-select" aria-label="Test"><option value="">Search …</option><option value="1">1. auth / `,
 		`<option value="2" selected>2. auth / logout.manual.yaml</option>`,
 		`<a class="prev" href="/sessions/3/runs/20/manual?test=1" hx-get="/sessions/3/runs/20/manual?test=1"`,
 		`The test case could not be read (test case: yaml:`,

@@ -161,6 +161,81 @@
     });
 })();
 
+// Manual run wizard: "Search …" in the test dropdown swaps it for a text
+// field listing the same tests in a <datalist>. The dropdown stays in the
+// form, hidden, and carries the choice: picking a test from the list sets
+// it and lets the change event reach htmx, which loads that test. Other
+// text loads nothing; leaving the field with it brings the dropdown back.
+(function () {
+    function match(input) {
+        const option = Array.from(input.list ? input.list.options : []).find(function (o) {
+            return o.value === input.value;
+        });
+        return option ? option.dataset.test : null;
+    }
+
+    function restore(input, select) {
+        input.list && input.list.remove();
+        input.remove();
+        select.hidden = false;
+        select.focus();
+    }
+
+    function search(select) {
+        // Back to the current test, so the form never sends "".
+        const current = Array.from(select.options).find(function (o) { return o.defaultSelected; });
+        select.value = current ? current.value : select.options[1].value;
+
+        const list = document.createElement('datalist');
+        list.id = 'manual-run-tests';
+        Array.from(select.options).forEach(function (o) {
+            if (o.value === '') return;
+            const option = document.createElement('option');
+            option.value = o.text;
+            option.dataset.test = o.value;
+            list.append(option);
+        });
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'test-pagination-search';
+        input.placeholder = 'Search …';
+        input.autocomplete = 'off';
+        input.setAttribute('list', list.id);
+        input.setAttribute('aria-label', 'Search tests');
+        input.addEventListener('keydown', function (e) {
+            // Enter submits the form: only for a test from the list.
+            if (e.key === 'Enter' && !match(input)) e.preventDefault();
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                restore(input, select);
+            }
+        });
+        input.addEventListener('blur', function () {
+            if (input.isConnected && !match(input)) restore(input, select);
+        });
+        select.hidden = true;
+        select.after(input, list);
+        input.focus();
+    }
+
+    // Capture: this runs before htmx sees the change on the form.
+    document.addEventListener('change', function (e) {
+        const el = e.target;
+        if (el instanceof HTMLSelectElement && el.matches('.test-pagination-select') && el.value === '') {
+            e.stopPropagation();
+            search(el);
+        } else if (el instanceof HTMLInputElement && el.matches('.test-pagination-search')) {
+            const test = match(el);
+            const select = el.form && el.form.querySelector('.test-pagination-select');
+            if (!test || !select) {
+                e.stopPropagation();
+                return;
+            }
+            select.value = test;
+        }
+    }, true);
+})();
+
 // Manual test steps: marking every step passed picks Pass, and marking one
 // failed picks Fail (legacy: list-runs.blade.php markTestAs). The step
 // marks are not sent.
