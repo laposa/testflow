@@ -121,7 +121,7 @@ func (s *server) saveManual(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !isHTMX(r) {
-		http.Redirect(w, r, base+"/runs/"+strconv.FormatInt(d.ID, 10)+"/manual?test="+strconv.Itoa(v.Index+2), http.StatusSeeOther)
+		http.Redirect(w, r, manualURL(ts.ID, d.ID, v.Index+1), http.StatusSeeOther)
 		return
 	}
 	if v.Run, err = s.Runs.RunDetail(ctx, ts.ID, d.ID); err != nil {
@@ -162,6 +162,12 @@ func (s *server) finishManual(w http.ResponseWriter, r *http.Request) {
 	s.renderRuns(w, r, http.StatusOK, ts, parseRunState(r), msgs, isHTMX(r))
 }
 
+// manualURL is the wizard page at the test with the given 0-based index.
+func manualURL(sessionID, runID int64, index int) string {
+	return "/sessions/" + strconv.FormatInt(sessionID, 10) + "/runs/" + strconv.FormatInt(runID, 10) +
+		"/manual?test=" + strconv.Itoa(index+1)
+}
+
 // loadManualRun is loadRun for a manual run; another run is a 404.
 func (s *server) loadManualRun(w http.ResponseWriter, r *http.Request) (store.TestSession, store.RunDetail, store.Service, bool) {
 	ts, d, svc, ok := s.loadRun(w, r)
@@ -173,12 +179,19 @@ func (s *server) loadManualRun(w http.ResponseWriter, r *http.Request) (store.Te
 }
 
 // renderManual loads the current test case and renders the wizard, as a
-// fragment for htmx or as a page.
+// fragment for htmx or as a page. For htmx it also puts the current test
+// into the address bar (?test=N), so a reload or a shared link opens the
+// same test. It replaces the history entry instead of pushing one: going
+// back would ask for the whole page with HX-Request set, and get the
+// fragment.
 func (s *server) renderManual(w http.ResponseWriter, r *http.Request, status int, ts store.TestSession, v views.ManualRunView) {
 	if v.Run.Status == store.RunInProgress {
 		s.loadTestCase(r.Context(), &v)
 	}
 	if isHTMX(r) {
+		if v.Run.Status == store.RunInProgress {
+			w.Header().Set("HX-Replace-Url", manualURL(ts.ID, v.Run.ID, v.Index))
+		}
 		s.render(w, r, status, views.ManualRun(v))
 		return
 	}

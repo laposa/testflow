@@ -118,6 +118,10 @@ func TestManualWizard(t *testing.T) {
 	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "<html") {
 		t.Fatalf("status = %d, body = %q", rec.Code, rec.Body.String())
 	}
+	// The address bar shows the test it opened at.
+	if got := rec.Header().Get("HX-Replace-Url"); got != "/sessions/3/runs/20/manual?test=2" {
+		t.Errorf("HX-Replace-Url = %q", got)
+	}
 	assertContains(t, rec.Body.String(),
 		`<form method="get" action="/sessions/3/runs/20/manual" class="pages" hx-get="/sessions/3/runs/20/manual" hx-target="#manual-run-content" hx-swap="innerHTML" hx-trigger="submit, change" hx-sync="this:replace">`,
 		`<select name="test" class="test-pagination-select" aria-label="Test"><option value="1">1. auth / `,
@@ -144,7 +148,11 @@ func TestManualWizard(t *testing.T) {
 	assertNotContains(t, body, "does not match")
 
 	// The last test is missing on GitHub; out-of-range pages are clamped.
-	body = getHTMX(e, "/sessions/3/runs/20/manual?test=99", cookie).Body.String()
+	rec = getHTMX(e, "/sessions/3/runs/20/manual?test=99", cookie)
+	if got := rec.Header().Get("HX-Replace-Url"); got != "/sessions/3/runs/20/manual?test=3" {
+		t.Errorf("clamped: HX-Replace-Url = %q", got)
+	}
+	body = rec.Body.String()
 	assertContains(t, body, msgCaseMissing, `value="3"`, `>Submit and finish</button>`, `<span class="next disabled"`)
 
 	// Without htmx it is a page.
@@ -240,6 +248,9 @@ func TestManualSave(t *testing.T) {
 		t.Fatalf("skip: status = %d, saved = %+v", rec.Code, e.manual.saved)
 	}
 	assertContains(t, rec.Body.String(), `value="3"`, `action="/sessions/3/runs/20/manual/43"`)
+	if got := rec.Header().Get("HX-Replace-Url"); got != "/sessions/3/runs/20/manual?test=3" {
+		t.Errorf("skip: HX-Replace-Url = %q", got)
+	}
 
 	// Without htmx: redirect to the next test.
 	rec = postForm(e.h, "/sessions/3/runs/20/manual/41", url.Values{"result": {"fail"}}, cookie)
@@ -251,6 +262,10 @@ func TestManualSave(t *testing.T) {
 	rec = postHTMX(e, "/sessions/3/runs/20/manual/43", url.Values{"result": {"pass"}}, cookie)
 	if rec.Code != http.StatusOK || len(e.manual.finished) != 1 {
 		t.Errorf("last: status = %d, finished = %v", rec.Code, e.manual.finished)
+	}
+	// A finished run has no current test: the address stays.
+	if got := rec.Header().Get("HX-Replace-Url"); got != "" {
+		t.Errorf("last: HX-Replace-Url = %q, want none", got)
 	}
 	assertContains(t, rec.Body.String(), "Run #20 for shop/web (manual) is finished.", `href="/sessions/3/runs/20"`)
 	rec = postForm(e.h, "/sessions/3/runs/20/manual/43", url.Values{"result": {"pass"}}, cookie)
