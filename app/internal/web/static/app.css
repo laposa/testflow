@@ -5,362 +5,362 @@
  */
 
 @font-face {
-    font-family: 'DM Sans';
-    src: url('fonts/DMSans-VariableFont.ttf') format('truetype');
-    font-weight: 100 1000;
-    font-style: normal;
-    font-display: swap;
+  font-family: "DM Sans";
+  src: url("fonts/DMSans-VariableFont.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: 'DM Sans';
-    src: url('fonts/DMSans-Italic-VariableFont.ttf') format('truetype');
-    font-weight: 100 1000;
-    font-style: italic;
-    font-display: swap;
+  font-family: "DM Sans";
+  src: url("fonts/DMSans-Italic-VariableFont.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
 }
 
 :root {
-    --primary: #5f9ea0;
-    --primary-opaque: rgba(95, 158, 160, 0.5);
-    --gray: #aaaaaa;
-    --light-gray: #ccc;
-    --error: #ca3131;
-    --danger: #ff0000;
-    --success: #10b981;
-    --info: #3b82f6;
-    --body: #000000;
+  --primary: #5f9ea0;
+  --primary-opaque: rgba(95, 158, 160, 0.5);
+  --gray: #aaaaaa;
+  --light-gray: #ccc;
+  --error: #ca3131;
+  --danger: #ff0000;
+  --success: #10b981;
+  --info: #3b82f6;
+  --body: #000000;
 }
 
 /* ---- layout ---- */
 
 * {
-    box-sizing: border-box;
-    font-family: 'DM Sans', sans-serif;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+  box-sizing: border-box;
+  font-family: "DM Sans", sans-serif;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 
 html {
-    height: 100%;
+  height: 100%;
 }
 
 body {
-    font-size: 1rem;
-    line-height: 1.6;
-    margin: 0;
-    max-width: 100vw;
-    width: 100%;
-    overflow-x: hidden;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background-color: white;
-    color: var(--body);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 100vw;
+  width: 100%;
+  overflow-x: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  color: var(--body);
 }
 
 img {
-    object-fit: cover;
-    width: 100%;
+  object-fit: cover;
+  width: 100%;
 }
 
 a {
-    color: var(--primary);
+  color: var(--primary);
 }
 
 h1 {
-    font-size: 2rem;
+  font-size: 2rem;
 }
 
 h1,
 h2,
 h3 {
-    color: var(--primary);
-    font-weight: normal;
+  color: var(--primary);
+  font-weight: normal;
 }
 
 section {
-    position: relative;
-    background-color: white;
-    align-self: start;
-    width: 100%;
-    margin-bottom: 2rem;
+  position: relative;
+  background-color: white;
+  align-self: start;
+  width: 100%;
+  margin-bottom: 2rem;
 
-    hr {
-        border: 0;
-        border-top: 1px solid var(--primary-opaque);
-        margin: 1rem 0;
-    }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--primary-opaque);
+    margin: 1rem 0;
+  }
 
-    &.no-border hr {
-        display: none;
-    }
+  &.no-border hr {
+    display: none;
+  }
 }
 
 button,
 .button {
-    padding: 0.25rem 1rem;
-    outline: none;
-    transition: 0.25s ease;
-    cursor: pointer;
-    text-decoration: none;
-    border: 2px solid var(--primary);
-    color: var(--primary);
-    align-items: center;
-    position: relative;
-    background-color: white;
+  padding: 0.25rem 1rem;
+  outline: none;
+  transition: 0.25s ease;
+  cursor: pointer;
+  text-decoration: none;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  align-items: center;
+  position: relative;
+  background-color: white;
+
+  &:hover {
+    background-color: var(--primary);
+    color: white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-opaque);
+    outline-offset: 2px;
+  }
+
+  &.filled {
+    background-color: var(--primary);
+    color: white;
 
     &:hover {
-        background-color: var(--primary);
-        color: white;
+      background-color: white;
+      color: var(--primary);
     }
+  }
 
-    &:focus-visible {
-        outline: 2px solid var(--primary-opaque);
-        outline-offset: 2px;
+  &.danger {
+    background-color: var(--danger);
+    color: white;
+    border-color: var(--danger);
+
+    &:hover {
+      background-color: white;
+      color: var(--danger);
+      border-color: var(--danger);
     }
+  }
 
-    &.filled {
-        background-color: var(--primary);
-        color: white;
-
-        &:hover {
-            background-color: white;
-            color: var(--primary);
-        }
-    }
-
-    &.danger {
-        background-color: var(--danger);
-        color: white;
-        border-color: var(--danger);
-
-        &:hover {
-            background-color: white;
-            color: var(--danger);
-            border-color: var(--danger);
-        }
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 }
 
 textarea {
-    padding: 0.5rem;
-    border: 1px solid hsl(0, 0%, 50%);
-    width: 100%;
+  padding: 0.5rem;
+  border: 1px solid hsl(0, 0%, 50%);
+  width: 100%;
 }
 
 table {
-    width: 100%;
-    border-collapse: collapse;
+  width: 100%;
+  border-collapse: collapse;
 
-    & td {
-        text-align: left;
+  & td {
+    text-align: left;
+  }
+
+  & thead {
+    text-align: left;
+
+    & th {
+      font-weight: normal;
+      padding: 0.5rem;
+      border-bottom: 1px solid hsl(0, 0%, 50%);
     }
+  }
 
-    & thead {
-        text-align: left;
+  > tbody {
+    & tr {
+      border-bottom: 1px solid var(--primary-opaque);
 
-        & th {
-            font-weight: normal;
-            padding: 0.5rem;
-            border-bottom: 1px solid hsl(0, 0%, 50%);
-        }
+      > td:not([colspan="*"]) {
+        padding: 0.5rem;
+      }
     }
+  }
 
-    > tbody {
-        & tr {
-            border-bottom: 1px solid var(--primary-opaque);
-
-            > td:not([colspan='*']) {
-                padding: 0.5rem;
-            }
-        }
+  & table {
+    & tr:last-of-type {
+      border-bottom: none;
     }
+  }
 
-    & table {
-        & tr:last-of-type {
-            border-bottom: none;
-        }
+  &.select {
+    & tr td:first-of-type {
+      width: 20px;
     }
-
-    &.select {
-        & tr td:first-of-type {
-            width: 20px;
-        }
-    }
+  }
 }
 
 input,
 select {
-    border: none;
-    background-color: #f7f7f7;
-    padding: 0.5rem;
+  border: none;
+  background-color: #f7f7f7;
+  padding: 0.5rem;
 }
 
 ul {
-    list-style: none;
-    padding: 0;
+  list-style: none;
+  padding: 0;
 
-    &.bullet-list {
-        list-style: disc;
-        padding-left: 20px;
+  &.bullet-list {
+    list-style: disc;
+    padding-left: 20px;
 
-        li::marker {
-            color: var(--primary);
-        }
+    li::marker {
+      color: var(--primary);
     }
+  }
 }
 
 .online {
-    color: rgb(21, 193, 21);
+  color: rgb(21, 193, 21);
 }
 
 .alert {
-    color: orange;
+  color: orange;
 }
 
 .center {
-    text-align: center;
+  text-align: center;
 }
 
 .pass {
-    color: var(--primary);
-    font-weight: 600;
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .skipped,
 .skip {
-    color: var(--gray);
-    font-weight: 600;
+  color: var(--gray);
+  font-weight: 600;
 }
 
 .fail,
 .offline,
 .not-found {
-    color: var(--error);
-    font-weight: 600;
+  color: var(--error);
+  font-weight: 600;
 }
 
 .fresh {
-    color: gray;
-    font-weight: 600;
+  color: gray;
+  font-weight: 600;
 }
 
 .align-right {
-    margin-left: auto;
+  margin-left: auto;
 }
 
 .checkbox {
-    /* Visually hidden but still focusable, so the tree works with a keyboard. */
-    & input[type='checkbox'] {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-        margin: 0;
-    }
+  /* Visually hidden but still focusable, so the tree works with a keyboard. */
+  & input[type="checkbox"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    margin: 0;
+  }
 
-    & input:focus-visible + .checkmark {
-        outline: 2px solid var(--primary-opaque);
-        outline-offset: 2px;
-    }
+  & input:focus-visible + .checkmark {
+    outline: 2px solid var(--primary-opaque);
+    outline-offset: 2px;
+  }
 
-    & input:disabled + .checkmark {
-        opacity: 0.3;
-        cursor: not-allowed;
-    }
+  & input:disabled + .checkmark {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
 
-    & input:indeterminate + .checkmark:before {
-        width: 50%;
-        height: 2px;
-    }
+  & input:indeterminate + .checkmark:before {
+    width: 50%;
+    height: 2px;
+  }
 
-    & .checkmark {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        width: 20px;
-        height: 20px;
-        cursor: pointer;
-        transition: 0.3s ease;
-        border: 2px solid var(--primary);
-        z-index: 2;
-
-        &:after {
-            position: relative;
-            z-index: 2;
-            content: '✔';
-            color: white;
-            font-size: 0.9rem;
-            top: 0;
-            opacity: 0;
-            transform: rotate(10deg);
-            font-weight: normal !important;
-        }
-
-        &:before {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 0;
-            background-color: var(--primary);
-            transition: 0.3s ease;
-            z-index: 1;
-        }
-    }
-
-    & input:checked {
-        + .checkmark:before {
-            width: 100%;
-            height: 100%;
-        }
-
-        + .checkmark:after {
-            opacity: 1;
-        }
-    }
-}
-
-.container {
-    padding: 0 2rem;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.alert-icon {
+  & .checkmark {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
     width: 20px;
     height: 20px;
-    border-radius: 50%;
-    background-color: rgb(255, 200, 0);
+    cursor: pointer;
+    transition: 0.3s ease;
+    border: 2px solid var(--primary);
+    z-index: 2;
 
-    &.error {
-        background-color: red;
+    &:after {
+      position: relative;
+      z-index: 2;
+      content: "✔";
+      color: white;
+      font-size: 0.9rem;
+      top: 0;
+      opacity: 0;
+      transform: rotate(10deg);
+      font-weight: normal !important;
     }
 
     &:before {
-        content: '!';
-        color: white;
-        font-size: 1rem;
-        position: relative;
-        top: 1px;
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      background-color: var(--primary);
+      transition: 0.3s ease;
+      z-index: 1;
     }
+  }
+
+  & input:checked {
+    + .checkmark:before {
+      width: 100%;
+      height: 100%;
+    }
+
+    + .checkmark:after {
+      opacity: 1;
+    }
+  }
+}
+
+.container {
+  padding: 0 2rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.alert-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: rgb(255, 200, 0);
+
+  &.error {
+    background-color: red;
+  }
+
+  &:before {
+    content: "!";
+    color: white;
+    font-size: 1rem;
+    position: relative;
+    top: 1px;
+  }
 }
 
 /* <details>/<summary> replace the legacy Alpine show/hide toggles (D17). */
 details > summary {
-    color: var(--primary);
-    cursor: pointer;
-    text-decoration: underline;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 /* ---- htmx request indicators ----
@@ -370,136 +370,136 @@ details > summary {
 /* Legacy: components/loading-overlay (layout.css). An htmx indicator
  * overlay is hidden by visibility, so it does not catch clicks. */
 .loading-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(255, 255, 255, 0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
 /* The spinner's dots circle around the centre of its 100×100 view box. */
 .loading-spin {
-    transform-box: view-box;
-    transform-origin: 50% 50%;
-    animation: loading-spin 2s linear infinite;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: loading-spin 2s linear infinite;
 }
 
 @keyframes loading-spin {
-    to {
-        transform: rotate(360deg);
-    }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Covers only its container, which must be positioned. */
 .loading-overlay.relative {
-    position: absolute;
-    z-index: 1;
+  position: absolute;
+  z-index: 1;
 }
 
 .htmx-indicator {
-    opacity: 0;
-    visibility: hidden;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .htmx-request .htmx-indicator,
 .htmx-request.htmx-indicator {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 200ms ease-in;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease-in;
 }
 
 /* ---- header ---- */
 
 header {
-    position: relative;
-    background-color: white;
-    width: 100%;
-    z-index: 100;
-    padding: 5px 0;
-    box-shadow: 0px 0px 14px rgba(95, 158, 160, 0.131);
+  position: relative;
+  background-color: white;
+  width: 100%;
+  z-index: 100;
+  padding: 5px 0;
+  box-shadow: 0px 0px 14px rgba(95, 158, 160, 0.131);
 
-    .header {
-        max-width: 1200px;
-        padding: 0 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin: 0 auto;
-    }
+  .header {
+    max-width: 1200px;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+  }
 }
 
 .logo {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    font-size: 2rem;
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 5px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 2rem;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 5px;
 
-    img {
-        width: 1em;
-        margin-right: 10px;
-    }
+  img {
+    width: 1em;
+    margin-right: 10px;
+  }
 }
 
 .account {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+
+  span {
+    font-weight: bold;
+  }
+
+  img {
+    max-width: 25px;
+  }
+
+  form {
     display: flex;
-    position: relative;
-    align-items: center;
-    gap: 10px;
+    margin: 0;
+  }
 
-    span {
-        font-weight: bold;
+  /* The logout control is a POST form (§7); show it as the legacy icon link. */
+  .logout {
+    display: flex;
+    padding: 0;
+    border: none;
+    background: none;
+
+    &:hover {
+      background: none;
     }
-
-    img {
-        max-width: 25px;
-    }
-
-    form {
-        display: flex;
-        margin: 0;
-    }
-
-    /* The logout control is a POST form (§7); show it as the legacy icon link. */
-    .logout {
-        display: flex;
-        padding: 0;
-        border: none;
-        background: none;
-
-        &:hover {
-            background: none;
-        }
-    }
+  }
 }
 
 /* ---- login (legacy: auth/login.blade.php inline style) ---- */
 
 .login {
-    margin: 4rem auto;
-    text-align: center;
+  margin: 4rem auto;
+  text-align: center;
 
-    .login__error {
-        color: var(--error);
-        font-weight: 600;
-    }
+  .login__error {
+    color: var(--error);
+    font-weight: 600;
+  }
 }
 
 /* ---- errors (legacy: components/error-list.css) ---- */
 
 .error-list {
-    background-color: var(--danger);
-    color: white;
-    padding: 8px 12px;
-    margin-bottom: 1rem;
+  background-color: var(--danger);
+  color: white;
+  padding: 8px 12px;
+  margin-bottom: 1rem;
 
-    ul {
-        margin: 0;
-    }
+  ul {
+    margin: 0;
+  }
 }
 
 /* ---- new session (legacy: livewire/sessions/create-session.blade.php,
@@ -507,352 +507,352 @@ header {
  * <details>, so expanding needs no JS (D17). ---- */
 
 .new-session .information {
-    display: flex;
-    gap: 1rem;
+  display: flex;
+  gap: 1rem;
 
-    input[type='text'] {
-        width: 60%;
-    }
+  input[type="text"] {
+    width: 60%;
+  }
 }
 
 .test-picker__header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .test-picker__problems {
-    margin-bottom: 1rem;
+  margin-bottom: 1rem;
 }
 
 .list-interactive {
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+
+  .test,
+  .title {
     display: flex;
-    flex-direction: column;
-    row-gap: 10px;
+    align-items: center;
+    column-gap: 10px;
+  }
 
-    .test,
-    .title {
-        display: flex;
-        align-items: center;
-        column-gap: 10px;
+  .title {
+    padding-right: 15px;
+    color: var(--body);
+    text-decoration: none;
+    list-style: none;
+    transition: 0.5s ease;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .test {
+    margin-bottom: 2px;
+  }
+
+  .list-repository {
+    padding-left: 0;
+    box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px;
+    overflow: hidden;
+
+    .list,
+    .list-test {
+      padding-left: 30px;
+      position: relative;
     }
 
-    .title {
-        padding-right: 15px;
-        color: var(--body);
-        text-decoration: none;
-        list-style: none;
-        transition: 0.5s ease;
-
-        &::-webkit-details-marker {
-            display: none;
-        }
-    }
-
-    .test {
-        margin-bottom: 2px;
-    }
-
-    .list-repository {
-        padding-left: 0;
-        box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.1);
-        margin-bottom: 10px;
-        overflow: hidden;
-
-        .list,
-        .list-test {
-            padding-left: 30px;
-            position: relative;
-        }
-
-        /* Every second service and suite gets a full-width tint (legacy).
+    /* Every second service and suite gets a full-width tint (legacy).
          * The title is child 1, so the 2nd, 4th, … sibling level is odd. */
-        .list:nth-child(2n + 1)::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            margin-left: 50%;
-            left: -50vw;
-            height: 100%;
-            width: 100vw;
-            pointer-events: none;
-            background-color: rgba(95, 158, 160, 0.051);
-        }
-
-        > .list {
-            padding-left: 45px;
-        }
-
-        > .title {
-            padding: 15px;
-        }
-
-        &[open] {
-            box-shadow: 0px 0px 10px 5px rgba(95, 158, 160, 0.2);
-
-            > .title {
-                background-color: var(--primary);
-                color: white;
-                margin-bottom: 10px;
-
-                .checkmark {
-                    border: 2px solid white;
-                }
-            }
-        }
+    .list:nth-child(2n + 1)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      margin-left: 50%;
+      left: -50vw;
+      height: 100%;
+      width: 100vw;
+      pointer-events: none;
+      background-color: rgba(95, 158, 160, 0.051);
     }
 
-    .expand:after {
-        opacity: 0;
-        margin-left: 10px;
-        content: '▼';
-        transition: 0.3s ease;
+    > .list {
+      padding-left: 45px;
     }
 
-    .title:hover .expand:after {
-        opacity: 1;
+    > .title {
+      padding: 15px;
     }
 
-    .list[open] {
-        padding-bottom: 10px;
+    &[open] {
+      box-shadow: 0px 0px 10px 5px rgba(95, 158, 160, 0.2);
 
-        > .title .expand:after {
-            content: '▲';
-        }
-    }
-
-    .list:not(.list-repository)[open] {
+      > .title {
+        background-color: var(--primary);
+        color: white;
         margin-bottom: 10px;
-        padding-top: 10px;
-    }
 
-    .list-suite[open] .list-test {
-        padding-top: 10px;
+        .checkmark {
+          border: 2px solid white;
+        }
+      }
     }
+  }
+
+  .expand:after {
+    opacity: 0;
+    margin-left: 10px;
+    content: "▼";
+    transition: 0.3s ease;
+  }
+
+  .title:hover .expand:after {
+    opacity: 1;
+  }
+
+  .list[open] {
+    padding-bottom: 10px;
+
+    > .title .expand:after {
+      content: "▲";
+    }
+  }
+
+  .list:not(.list-repository)[open] {
+    margin-bottom: 10px;
+    padding-top: 10px;
+  }
+
+  .list-suite[open] .list-test {
+    padding-top: 10px;
+  }
 }
 
 /* ---- session list (legacy: components/sessions/list.css). The legacy
  * filter bar is not ported (spec §8.3); only its "New session" button is. ---- */
 
 .sessions__header {
-    display: flex;
-    align-items: center;
-    margin: 1rem 0;
+  display: flex;
+  align-items: center;
+  margin: 1rem 0;
 
-    h2 {
-        margin: 0;
-    }
+  h2 {
+    margin: 0;
+  }
 
-    /* Legacy got the button's height from its stretched flex row of
+  /* Legacy got the button's height from its stretched flex row of
      * inputs; without the filter bar it needs its own padding. */
-    .button {
-        display: flex;
-        margin-left: auto;
-        padding: 0.5rem 0 0.5rem 1rem;
-        line-height: normal;
+  .button {
+    display: flex;
+    margin-left: auto;
+    padding: 0.5rem 0 0.5rem 1rem;
+    line-height: normal;
 
-        &:after {
-            content: '+';
-            margin: 0 1rem;
-        }
+    &:after {
+      content: "+";
+      margin: 0 1rem;
     }
+  }
 }
 
 /* ---- session detail (legacy: components/sessions/detail.css) ---- */
 
 .session-environment {
-    position: absolute;
-    top: 7px;
-    right: 20px;
-    font-size: 14px;
+  position: absolute;
+  top: 7px;
+  right: 20px;
+  font-size: 14px;
 
-    span {
-        font-weight: bold;
-    }
+  span {
+    font-weight: bold;
+  }
 }
 
 .session-meta {
-    color: var(--gray);
+  color: var(--gray);
 }
 
 .session-selected-suites {
-    margin-top: 1rem;
+  margin-top: 1rem;
 
-    ul {
-        padding-left: 20px;
-        list-style: disc;
-        margin-bottom: 20px;
+  ul {
+    padding-left: 20px;
+    list-style: disc;
+    margin-bottom: 20px;
 
-        li::marker {
-            color: var(--primary);
-        }
+    li::marker {
+      color: var(--primary);
     }
+  }
 }
 
 /* ---- runs (legacy: components/runs/list.css, detail.css,
  * components/sessions/detail.css) ---- */
 
 .runs {
-    position: relative;
+  position: relative;
 }
 
 .runs-list {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 
-    /* Keeps the hidden input inside its cell. */
-    .checkbox {
-        position: relative;
-        display: inline-flex;
-    }
+  /* Keeps the hidden input inside its cell. */
+  .checkbox {
+    position: relative;
+    display: inline-flex;
+  }
 
-    .more-runs-list {
-        background-color: #f9f9f9;
-    }
+  .more-runs-list {
+    background-color: #f9f9f9;
+  }
 }
 
 .expand-icon {
-    display: block;
-    height: 22px;
-    padding: 0;
-    border: none;
+  display: block;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+
+  &:hover {
     background: none;
+  }
 
-    &:hover {
-        background: none;
-    }
-
-    img {
-        width: 22px;
-        height: 22px;
-    }
+  img {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .list-runs-actions {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 1rem;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 1rem;
 }
 
 /* A request in flight: the form (Run) or the button (Refresh now). */
 #runs-form.htmx-request button,
 .runs button.htmx-request {
-    opacity: 0.6;
-    pointer-events: none;
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .running {
-    color: var(--gray);
-    font-style: italic;
+  color: var(--gray);
+  font-style: italic;
 }
 
 .run-status {
-    color: var(--gray);
-    font-weight: 600;
+  color: var(--gray);
+  font-weight: 600;
 }
 
 .run-status--success {
-    color: var(--primary);
+  color: var(--primary);
 }
 
 .run-status--failure,
 .run-status--timed_out,
 .run-status--action_required {
-    color: var(--error);
+  color: var(--error);
 }
 
 .run-tests {
-    .test-file a {
-        color: inherit;
-        text-decoration: none;
-        transition: 0.3s ease;
+  .test-file a {
+    color: inherit;
+    text-decoration: none;
+    transition: 0.3s ease;
 
-        &:hover {
-            color: var(--primary);
-        }
+    &:hover {
+      color: var(--primary);
     }
+  }
 
-    .test-status.pass::before {
-        content: '\2714';
-    }
+  .test-status.pass::before {
+    content: "\2714";
+  }
 
-    .test-status.fail::before,
-    .test-status.error::before {
-        content: '\2716';
-    }
+  .test-status.fail::before,
+  .test-status.error::before {
+    content: "\2716";
+  }
 
-    .test-status.error {
-        color: var(--error);
-        font-weight: 600;
-    }
+  .test-status.error {
+    color: var(--error);
+    font-weight: 600;
+  }
 
-    .test-status.skipped::before {
-        content: '\21B7';
-    }
+  .test-status.skipped::before {
+    content: "\21B7";
+  }
 
-    .test-status.not-found::before {
-        content: '\1F6AB';
-    }
+  .test-status.not-found::before {
+    content: "\1F6AB";
+  }
 
-    .comment {
-        color: var(--gray);
-    }
+  .comment {
+    color: var(--gray);
+  }
 }
 
 /* Test file dialog on the run page (legacy: components/dialog). The dialog
  * itself has no padding, so app.js treats a click on it as a click on the
  * backdrop. */
 .test-dialog {
-    width: min(900px, calc(100vw - 2rem));
-    max-height: calc(100vh - 4rem);
-    padding: 0;
+  width: min(900px, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  padding: 0;
+  border: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .test-dialog-body {
+    padding: 1rem 1.5rem 1.5rem;
+  }
+
+  .test-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .close {
+    padding: 0 0.5rem;
     border: none;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
 
-    &::backdrop {
-        background: rgba(0, 0, 0, 0.5);
-    }
+  .loading {
+    position: relative;
+    height: 120px;
+  }
 
-    .test-dialog-body {
-        padding: 1rem 1.5rem 1.5rem;
-    }
+  .content {
+    overflow-x: auto;
+    font-size: 12px;
+  }
 
-    .test-dialog-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-
-        h2 {
-            margin: 0;
-            font-size: 1.1rem;
-            overflow-wrap: anywhere;
-        }
-    }
-
-    .close {
-        padding: 0 0.5rem;
-        border: none;
-        background: none;
-        font-size: 1.5rem;
-        line-height: 1;
-        cursor: pointer;
-    }
-
-    .loading {
-        position: relative;
-        height: 120px;
-    }
-
-    .content {
-        overflow-x: auto;
-        font-size: 12px;
-    }
-
-    .content.error {
-        color: var(--error);
-        white-space: normal;
-    }
+  .content.error {
+    color: var(--error);
+    white-space: normal;
+  }
 }
 
 /* ---- reports (legacy: sessions/report.blade.php, the report actions of
@@ -860,438 +860,433 @@ header {
 
 .session-report-actions,
 .report-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin: 1rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 1rem 0;
 }
 
 .report-actions {
-    justify-content: space-between;
+  justify-content: space-between;
 }
 
 .report-run {
-    margin-top: 2rem;
+  margin-top: 2rem;
 
-    h3 {
-        margin-bottom: 0.5rem;
-    }
+  h3 {
+    margin-bottom: 0.5rem;
+  }
 }
 
 .test-time {
-    color: var(--gray);
+  color: var(--gray);
 }
 
 /* ---- reviews (legacy: components/reviews/request-review.css,
  * review-form.css) ---- */
 
 .reviews {
-    margin: 24px 0;
+  margin: 24px 0;
 
-    .review-form + .review-form {
-        margin-top: 12px;
-    }
+  .review-form + .review-form {
+    margin-top: 12px;
+  }
 }
 
 .review-form {
-    border: 1px solid var(--light-gray);
-    padding: 12px;
+  border: 1px solid var(--light-gray);
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  .review-form-icon {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    background: var(--danger);
+    border-radius: 32px;
     display: flex;
-    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 16px;
 
-    .review-form-icon {
-        width: 32px;
-        height: 32px;
-        flex: none;
-        background: var(--danger);
-        border-radius: 32px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        svg {
-            color: #fff;
-            width: 20px;
-            height: 20px;
-        }
+    svg {
+      color: #fff;
+      width: 20px;
+      height: 20px;
     }
+  }
 
-    h3,
-    p,
-    form {
-        margin: 0;
-    }
+  h3,
+  p,
+  form {
+    margin: 0;
+  }
 
-    .review-form-actions {
-        display: flex;
-        gap: 12px;
-        margin-left: auto;
-    }
+  .review-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+  }
 }
 
 .request-review {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 24px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 0;
 }
 
 /* ---- manual runs (legacy: components/runs/manual-test-form.css,
  * the copy-to-clipboard rules of layout.css) ---- */
 
 .runs-list .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 
-    /* "Complete manual tests" is a link (it works without JS) and "Mark run
+  /* "Complete manual tests" is a link (it works without JS) and "Mark run
      * as finished" a button; both get the run list's button font, so they
      * match each other and "Run All Tests". */
-    .button {
-        display: inline-flex;
-        font-family: inherit;
-        font-size: 13.3333px;
-        line-height: normal;
-        white-space: nowrap;
-    }
+  .button {
+    display: inline-flex;
+    font-family: inherit;
+    font-size: 13.3333px;
+    line-height: normal;
+    white-space: nowrap;
+  }
 }
 
 .manual-test {
-    table > tbody > tr > td {
-        padding: 1rem 0.5rem;
-        vertical-align: top;
+  table > tbody > tr > td {
+    padding: 1rem 0.5rem;
+    vertical-align: top;
+  }
+
+  form {
+    margin-top: 20px;
+  }
+
+  .heading {
+    .description {
+      margin: 1rem 0;
+    }
+  }
+
+  /* Step images: 200 px wide thumbnails that keep their aspect ratio. */
+  .step-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .step-image {
+    width: 200px;
+    margin: 0;
+
+    a {
+      display: block;
+      cursor: zoom-in;
     }
 
-    form {
-        margin-top: 20px;
+    img {
+      display: block;
+      width: 200px;
+      height: auto;
+      border: 1px solid var(--light-gray);
     }
 
-    .heading {
-        h2 {
-            margin-bottom: 0;
-        }
-
-        .description {
-            color: var(--primary-opaque);
-            margin-bottom: 2rem;
-        }
+    a:hover img,
+    a:focus-visible img {
+      border-color: var(--primary);
     }
 
-    /* Step images: 200 px wide thumbnails that keep their aspect ratio. */
-    .step-images {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .step-image {
-        width: 200px;
-        margin: 0;
-
-        a {
-            display: block;
-            cursor: zoom-in;
-        }
-
-        img {
-            display: block;
-            width: 200px;
-            height: auto;
-            border: 1px solid var(--light-gray);
-        }
-
-        a:hover img,
-        a:focus-visible img {
-            border-color: var(--primary);
-        }
-
-        figcaption {
-            margin-top: 4px;
-            font-size: 12px;
-            color: var(--gray);
-            overflow-wrap: anywhere;
-        }
-
-        .error {
-            margin: 0;
-            font-size: 12px;
-            overflow-wrap: anywhere;
-        }
-    }
-
-    .manual-test-raw {
-        overflow-x: auto;
-        font-size: 12px;
-    }
-
-    .radio-wrapper {
-        display: flex;
-        column-gap: 5px;
-    }
-
-    .custom-radio {
-        font-size: 0;
-
-        .radio {
-            width: 30px;
-            height: 30px;
-            border: 2px solid var(--light-gray);
-            cursor: pointer;
-            transition: 0.3s ease;
-
-            &::before {
-                display: block;
-                color: var(--light-gray);
-                transition: 0.3s ease;
-            }
-
-            &.pass::before {
-                content: '';
-                position: relative;
-                top: 6px;
-                left: 8px;
-                width: 10px;
-                height: 8px;
-                border-bottom: 3px solid var(--light-gray);
-                border-left: 3px solid var(--light-gray);
-                transform: rotate(-45deg);
-            }
-
-            &.fail::before {
-                content: '×';
-                padding-left: 6px;
-                margin-top: -4px;
-                font-size: 2rem;
-                line-height: 1;
-            }
-        }
-
-        /* Hidden but focusable. */
-        input {
-            position: absolute;
-            opacity: 0;
-            width: 1px;
-            height: 1px;
-        }
-
-        input:focus-visible + .radio {
-            outline: 2px solid var(--primary-opaque);
-            outline-offset: 2px;
-        }
-
-        input:checked + .radio {
-            &::before {
-                color: inherit;
-            }
-
-            &.pass {
-                border-color: var(--primary);
-
-                &::before {
-                    border-color: var(--primary);
-                }
-            }
-
-            &.fail {
-                border-color: var(--error);
-                color: var(--error);
-            }
-        }
-    }
-
-    .test-status {
-        width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 10px;
-        justify-content: space-between;
-
-        .statuses,
-        .actions {
-            display: flex;
-            column-gap: 10px;
-        }
-
-        .statuses label {
-            position: relative;
-        }
-
-        .statuses input {
-            position: absolute;
-            opacity: 0;
-            width: 1px;
-            height: 1px;
-        }
-
-        .statuses input:focus-visible + div {
-            outline: 2px solid var(--primary-opaque);
-            outline-offset: 2px;
-        }
-
-        .pass,
-        .fail,
-        button {
-            display: flex;
-            align-items: center;
-            box-sizing: border-box;
-            height: 44px;
-            padding: 0 15px;
-            border: 2px solid var(--light-gray);
-            letter-spacing: 2px;
-            color: var(--light-gray);
-            font-weight: bold;
-            text-transform: uppercase;
-            transition: 0.3s ease;
-            font-size: 1.1rem;
-            cursor: pointer;
-            background-color: transparent;
-        }
-
-        .pass::before {
-            content: '';
-            width: 10px;
-            height: 6px;
-            margin: -4px 15px 0 2px;
-            border-bottom: 3px solid currentColor;
-            border-left: 3px solid currentColor;
-            transform: rotate(-45deg);
-        }
-
-        .fail::before {
-            content: '×';
-            font-size: 2rem;
-            line-height: 1;
-            margin-right: 10px;
-        }
-
-        input:checked + .fail {
-            border-color: var(--error);
-            background-color: var(--error);
-            color: white;
-        }
-
-        input:checked + .pass {
-            border-color: var(--primary);
-            background-color: var(--primary);
-            color: white;
-        }
-
-        .submit {
-            border-color: var(--primary);
-            color: var(--primary);
-            background-color: white;
-
-            &::after {
-                content: '➝';
-                font-size: 1.5rem;
-                line-height: 1;
-                margin-left: 10px;
-            }
-        }
-    }
-
-    .bullet-list {
-        margin: 0;
-
-        + .input {
-            margin-left: 20px;
-        }
+    figcaption {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--gray);
+      overflow-wrap: anywhere;
     }
 
     .error {
-        border: 2px solid var(--error);
-        color: var(--error);
-        padding: 10px;
-        margin-top: 10px;
-
-        ul {
-            margin: 0 0 0 10px;
-            list-style: disc inside;
-        }
+      margin: 0;
+      font-size: 12px;
+      overflow-wrap: anywhere;
     }
+  }
+
+  .manual-test-raw {
+    overflow-x: auto;
+    font-size: 12px;
+  }
+
+  .radio-wrapper {
+    display: flex;
+    column-gap: 5px;
+  }
+
+  .custom-radio {
+    font-size: 0;
+
+    .radio {
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--light-gray);
+      cursor: pointer;
+      transition: 0.3s ease;
+
+      &::before {
+        display: block;
+        color: var(--light-gray);
+        transition: 0.3s ease;
+      }
+
+      &.pass::before {
+        content: "";
+        position: relative;
+        top: 6px;
+        left: 8px;
+        width: 10px;
+        height: 8px;
+        border-bottom: 3px solid var(--light-gray);
+        border-left: 3px solid var(--light-gray);
+        transform: rotate(-45deg);
+      }
+
+      &.fail::before {
+        content: "×";
+        padding-left: 6px;
+        margin-top: -4px;
+        font-size: 2rem;
+        line-height: 1;
+      }
+    }
+
+    /* Hidden but focusable. */
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    input:focus-visible + .radio {
+      outline: 2px solid var(--primary-opaque);
+      outline-offset: 2px;
+    }
+
+    input:checked + .radio {
+      &::before {
+        color: inherit;
+      }
+
+      &.pass {
+        border-color: var(--primary);
+
+        &::before {
+          border-color: var(--primary);
+        }
+      }
+
+      &.fail {
+        border-color: var(--error);
+        color: var(--error);
+      }
+    }
+  }
+
+  .test-status {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    justify-content: space-between;
+
+    .statuses,
+    .actions {
+      display: flex;
+      column-gap: 10px;
+    }
+
+    .statuses label {
+      position: relative;
+    }
+
+    .statuses input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .statuses input:focus-visible + div {
+      outline: 2px solid var(--primary-opaque);
+      outline-offset: 2px;
+    }
+
+    .pass,
+    .fail,
+    button {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      height: 44px;
+      padding: 0 15px;
+      border: 2px solid var(--light-gray);
+      letter-spacing: 2px;
+      color: var(--light-gray);
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: 0.3s ease;
+      font-size: 1.1rem;
+      cursor: pointer;
+      background-color: transparent;
+    }
+
+    .pass::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      margin: -4px 15px 0 2px;
+      border-bottom: 3px solid currentColor;
+      border-left: 3px solid currentColor;
+      transform: rotate(-45deg);
+    }
+
+    .fail::before {
+      content: "×";
+      font-size: 2rem;
+      line-height: 1;
+      margin-right: 10px;
+    }
+
+    input:checked + .fail {
+      border-color: var(--error);
+      background-color: var(--error);
+      color: white;
+    }
+
+    input:checked + .pass {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .submit {
+      border-color: var(--primary);
+      color: var(--primary);
+      background-color: white;
+
+      &::after {
+        content: "➝";
+        font-size: 1.5rem;
+        line-height: 1;
+        margin-left: 10px;
+      }
+    }
+  }
+
+  .bullet-list {
+    margin: 0;
+
+    + .input {
+      margin-left: 20px;
+    }
+  }
+
+  .error {
+    border: 2px solid var(--error);
+    color: var(--error);
+    padding: 10px;
+    margin-top: 10px;
+
+    ul {
+      margin: 0 0 0 10px;
+      list-style: disc inside;
+    }
+  }
 }
 
 .copy-to-clipboard {
-    position: relative;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--primary);
-    font: inherit;
-    cursor: pointer;
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
 
-    &.copied::after {
-        content: 'Copied to clipboard';
-        position: absolute;
-        bottom: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.25rem;
-        font-size: 0.8rem;
-        font-weight: bold;
-        color: var(--gray);
-        background-color: white;
-        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
-    }
+  &.copied::after {
+    content: "Copied to clipboard";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--gray);
+    background-color: white;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+  }
 }
 
 .test-pagination {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  .pages {
     display: flex;
-    width: 100%;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
+    gap: 0.25rem;
+  }
 
-    .pages {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
+  select {
+    max-width: 100%;
+    font-size: 1rem;
+  }
+
+  .prev,
+  .next {
+    padding: 0 0.5rem;
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      font-size: 2rem;
+      line-height: 1;
     }
+  }
 
-    select {
-        max-width: 100%;
-        font-size: 1rem;
-    }
+  .prev::after {
+    content: "‹";
+  }
 
-    .prev,
-    .next {
-        padding: 0 0.5rem;
-        color: inherit;
-        text-decoration: none;
+  .next::after {
+    content: "›";
+  }
 
-        &::after {
-            font-size: 2rem;
-            line-height: 1;
-        }
-    }
-
-    .prev::after {
-        content: '‹';
-    }
-
-    .next::after {
-        content: '›';
-    }
-
-    .disabled {
-        opacity: 0.3;
-    }
+  .disabled {
+    opacity: 0.3;
+  }
 }
 
 .run-output {
-    margin-bottom: 1rem;
+  margin-bottom: 1rem;
 
-    pre {
-        overflow-x: auto;
-        font-size: 10px;
-    }
+  pre {
+    overflow-x: auto;
+    font-size: 10px;
+  }
 }
 
 /* ---- activity and comments (legacy: components/activity/activity-feed.css,
@@ -1299,214 +1294,214 @@ header {
  * comment form sits above it (spec §8.9). ---- */
 
 .create-comment {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-    margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 2rem;
 
-    .form-group {
-        width: 100%;
-    }
+  .form-group {
+    width: 100%;
+  }
 
-    label {
-        display: block;
-    }
+  label {
+    display: block;
+  }
 }
 
 .field-error {
-    color: var(--error);
-    font-weight: 600;
+  color: var(--error);
+  font-weight: 600;
 
-    p {
-        margin: 0.25rem 0 0;
-    }
+  p {
+    margin: 0.25rem 0 0;
+  }
 }
 
 .activity-feed {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 
-    .activity-feed-item {
-        margin-bottom: 24px;
-    }
+  .activity-feed-item {
+    margin-bottom: 24px;
+  }
 }
 
 .activity-feed-item {
-    position: relative;
-    padding-left: 42px;
-    display: flex;
-    padding-top: 6px;
-    gap: 1rem;
-    align-items: center;
+  position: relative;
+  padding-left: 42px;
+  display: flex;
+  padding-top: 6px;
+  gap: 1rem;
+  align-items: center;
 
-    svg {
-        width: 24px;
-        height: 24px;
-        margin-top: 2px;
+  svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+  }
+
+  &:before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 1px;
+    height: calc(100% + 24px);
+    background-color: var(--light-gray);
+  }
+
+  &:last-of-type:before {
+    height: 8px;
+  }
+
+  &:after {
+    content: " ";
+    position: absolute;
+    left: 12px;
+    top: calc(50% - 9px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--light-gray);
+    border: 4px solid white;
+    transform: translateX(-50%);
+  }
+
+  /* On its own line above the text, for comments and other entries alike. */
+  .activity-feed-body-timestamp,
+  .activity-feed-header-timestamp {
+    display: block;
+    color: #999;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  &.activity-feed--comment {
+    display: block;
+
+    > div {
+      border: 1px solid var(--light-gray);
     }
 
-    &:before {
-        content: '';
-        position: absolute;
-        left: 12px;
-        top: 50%;
-        width: 1px;
-        height: calc(100% + 24px);
-        background-color: var(--light-gray);
+    .activity-feed-header {
+      border-bottom: 1px solid var(--light-gray);
+      padding: 6px 12px;
     }
 
-    &:last-of-type:before {
-        height: 8px;
+    .activity-feed-body {
+      padding: 12px;
     }
+  }
 
-    &:after {
-        content: ' ';
-        position: absolute;
-        left: 12px;
-        top: calc(50% - 9px);
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: var(--light-gray);
-        border: 4px solid white;
-        transform: translateX(-50%);
-    }
+  /* Comments are plain text (D9); keep the line breaks people typed. */
+  .activity-feed-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 
-    /* On its own line above the text, for comments and other entries alike. */
-    .activity-feed-body-timestamp,
-    .activity-feed-header-timestamp {
-        display: block;
-        color: #999;
-        font-size: 0.75rem;
-        line-height: 1.4;
-    }
+  &.activity-feed--review_requested svg {
+    color: var(--info);
+  }
 
-    &.activity-feed--comment {
-        display: block;
+  &.activity-feed--review_approved svg {
+    color: var(--success);
+  }
 
-        > div {
-            border: 1px solid var(--light-gray);
-        }
-
-        .activity-feed-header {
-            border-bottom: 1px solid var(--light-gray);
-            padding: 6px 12px;
-        }
-
-        .activity-feed-body {
-            padding: 12px;
-        }
-    }
-
-    /* Comments are plain text (D9); keep the line breaks people typed. */
-    .activity-feed-text {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    &.activity-feed--review_requested svg {
-        color: var(--info);
-    }
-
-    &.activity-feed--review_approved svg {
-        color: var(--success);
-    }
-
-    &.activity-feed--review_rejected svg {
-        color: var(--danger);
-    }
+  &.activity-feed--review_rejected svg {
+    color: var(--danger);
+  }
 }
 
 /* ---- footer ---- */
 
 footer {
-    width: 100%;
-    margin-top: auto;
-    padding: 10px;
-    background-color: #e8e8e8;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  width: 100%;
+  margin-top: auto;
+  padding: 10px;
+  background-color: #e8e8e8;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    a {
-        font-size: 0.8rem;
-        text-decoration: none;
-        margin-left: 5px;
-        margin-right: 5px;
-    }
+  a {
+    font-size: 0.8rem;
+    text-decoration: none;
+    margin-left: 5px;
+    margin-right: 5px;
+  }
 }
 
 /* ---- print ---- */
 
 @media print {
-    .page-break {
-        break-before: page;
-    }
+  .page-break {
+    break-before: page;
+  }
 
-    header .account,
-    footer,
-    .list-runs-actions,
-    .runs-list:not(.report-runs) tr > :first-child,
-    .report-actions {
-        display: none;
-    }
+  header .account,
+  footer,
+  .list-runs-actions,
+  .runs-list:not(.report-runs) tr > :first-child,
+  .report-actions {
+    display: none;
+  }
 
-    /* A test and its comment stay on one page. */
-    .run-tests li {
-        break-inside: avoid;
-    }
+  /* A test and its comment stay on one page. */
+  .run-tests li {
+    break-inside: avoid;
+  }
 }
 
 /* Step image viewer (app.js): the full image, scaled down to fit the
  * viewport. It has no padding, so app.js treats a click on it as a click on
  * the backdrop. */
 .image-dialog {
-    max-width: none;
-    max-height: none;
-    padding: 0;
-    border: none;
-    background: #fff;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 
-    &::backdrop {
-        background: rgba(0, 0, 0, 0.8);
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+  }
+
+  /* Room for the caption below the image. */
+  &:has(.image-dialog-caption:not([hidden])) img {
+    max-height: calc(100vh - 5rem);
+  }
+
+  .image-dialog-caption {
+    max-width: calc(100vw - 2rem);
+    margin: 0;
+    padding: 0.5rem 1rem;
+    font-size: 14px;
+  }
+
+  .image-dialog-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    .close {
+      padding: 0 0.5rem;
+      border: none;
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 36px;
+      line-height: 1;
+      color: var(--primary);
+      cursor: pointer;
     }
-
-    img {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: calc(100vw - 2rem);
-        max-height: calc(100vh - 2rem);
-    }
-
-    /* Room for the caption below the image. */
-    &:has(.image-dialog-caption:not([hidden])) img {
-        max-height: calc(100vh - 5rem);
-    }
-
-    .image-dialog-caption {
-        max-width: calc(100vw - 2rem);
-        margin: 0;
-        padding: 0.5rem 1rem;
-        font-size: 14px;
-    }
-
-    .image-dialog-close {
-        position: absolute;
-        top: 0;
-        right: 0;
-
-        .close {
-            padding: 0 0.5rem;
-            border: none;
-            background: rgba(255, 255, 255, 0.8);
-            font-size: 36px;
-            line-height: 1;
-            color: var(--primary);
-            cursor: pointer;
-        }
-    }
+  }
 }
