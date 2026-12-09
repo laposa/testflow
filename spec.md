@@ -629,7 +629,7 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
   (a file at a commit never changes; legacy cached each case for an hour). The
   cache holds at most 16 MiB, starting over when full, and skips files over
   1 MiB; "Show file contents" (§8.4) uses it too:
-  "suite / name", the description, the steps table (actions, inputs with a copy
+  the description (the suite and name are in the dropdown), the steps table (actions, inputs with a copy
   button on each value, expected results), and warnings such as a name/file
   mismatch above it. A file GitHub does not have, or a GitHub error, shows a
   message instead; the result can still be recorded. Every link and form

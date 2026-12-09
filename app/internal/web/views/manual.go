@@ -44,8 +44,8 @@ func (v ManualRunView) base() string {
 func ManualRunPage(p Page, ts store.TestSession, v ManualRunView) g.Node {
 	return Layout(p,
 		Section(ts.Name, true,
-			h.P(h.A(h.Href("/sessions/"+id(ts.ID)), g.Text("← Back to the session"))),
 			h.Div(h.ID(ManualContentID), ManualRun(v)),
+			h.P(h.A(h.Href("/sessions/"+id(ts.ID)), g.Text("← Back to the session"))),
 		),
 	)
 }
@@ -70,7 +70,7 @@ func ManualRun(v ManualRunView) g.Node {
 	return h.Div(h.Class("manual-wizard"),
 		pagination(v),
 		h.Div(h.Class("manual-test"),
-			testCaseHeading(v, t),
+			testCaseHeading(v),
 			g.If(len(v.Errors) > 0, ErrorList(v.Errors)),
 			testCaseBody(v),
 			h.Form(h.Method("post"), h.Action(v.base()+"/manual/"+id(t.ID)),
@@ -142,15 +142,14 @@ func testSelect(v ManualRunView) g.Node {
 	return h.Select(h.Name("test"), h.Class("test-pagination-select"), g.Attr("aria-label", "Test"), options)
 }
 
-// testCaseHeading is "suite / name" and the description, from the file
-// when it parsed, otherwise from the session.
-func testCaseHeading(v ManualRunView, t store.Test) g.Node {
-	suite, name, description := suiteOf(v.Service, t.ID), t.Name, ""
+// testCaseHeading is the description from the file, when it parsed, and
+// the warnings. The test's suite and name are in the dropdown above.
+func testCaseHeading(v ManualRunView) g.Node {
+	description := ""
 	if c := v.Case; c != nil {
-		suite, name, description = c.Suite, c.Name, c.Description
+		description = c.Description
 	}
 	return h.Div(h.Class("heading"),
-		h.H2(h.Span(h.Title("suite"), g.Text(suite)), g.Text(" / "), h.Span(h.Title("test name"), g.Text(name))),
 		h.Div(h.Class("description"),
 			g.If(description != "", h.Span(h.Title("description"), g.Text(description))),
 			g.If(len(v.Warnings) > 0, h.Div(h.Class("error"), h.Role("alert"),

@@ -123,7 +123,6 @@ func TestManualWizard(t *testing.T) {
 		`<select name="test" class="test-pagination-select" aria-label="Test"><option value="1">1. auth / `,
 		`<option value="2" selected>2. auth / logout.manual.yaml</option>`,
 		`<a class="prev" href="/sessions/3/runs/20/manual?test=1" hx-get="/sessions/3/runs/20/manual?test=1"`,
-		`<span title="suite">auth</span> / <span title="test name">logout.manual.yaml</span>`,
 		`The test case could not be read (test case: yaml:`,
 		`<pre class="manual-test-raw">steps: [ unclosed</pre>`,
 		`<form method="post" action="/sessions/3/runs/20/manual/42" hx-post="/sessions/3/runs/20/manual/42" hx-target="#manual-run-content" hx-swap="innerHTML" hx-sync="this:drop">`,
@@ -133,7 +132,6 @@ func TestManualWizard(t *testing.T) {
 	// Test 1 parses; its result is preselected with the comment.
 	body := getHTMX(e, "/sessions/3/runs/20/manual?test=1", cookie).Body.String()
 	assertContains(t, body,
-		`<span title="suite">auth</span> / <span title="test name">login</span>`,
 		`<span title="description">User can log in.</span>`,
 		`<td>1</td><td>Open the page<div class="input"><div>user: A user: <button type="button" class="copy-to-clipboard" title="Copy to clipboard">qa@example.com</button></div><div>locale: en</div></div></td>`,
 		`<ul class="bullet-list"><li>It opens</li><li>Form shown</li></ul>`,
