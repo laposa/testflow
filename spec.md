@@ -621,7 +621,8 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
   modal). "Complete manual tests", on the session page and the run page, is a
   plain link that opens the wizard as its own page (not a dialog, unlike
   legacy). It shows one test at a time. Beside it, a side panel lists every
-  test by name, grouped by suite in collapsible `<details>` (the current test's
+  test by name (without `.manual.yaml`, cut to 30 characters and "...", the
+  whole name in the link's title), grouped by suite in collapsible `<details>` (the current test's
   suite open, the test marked); each is a link (a GET, `?test=N`, clamped to
   the range) that htmx loads into the wizard. The panel is outside
   `#manual-run-content`, so htmx keeps it as the test changes; `app.js` moves

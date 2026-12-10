@@ -162,7 +162,8 @@
 })();
 
 // Manual run side panel: the filter field narrows the test tree as the
-// tester types (a test matches by its own name only, not its suite's),
+// tester types (a test matches by its own whole name, from the link's
+// title, since the text may be cut short; not by its suite's name),
 // opening the suites with a match; clearing it puts the suites back as
 // they were.
 // Enter loads the first match, Escape clears the field. When htmx swaps
@@ -185,7 +186,7 @@
         suites.forEach(function (d) {
             let shown = 0;
             d.querySelectorAll('li').forEach(function (li) {
-                const hit = !q || norm(li.textContent).includes(q);
+                const hit = !q || norm(li.firstElementChild.title || li.textContent).includes(q);
                 li.hidden = !hit;
                 if (hit) shown++;
             });

@@ -120,7 +120,7 @@ func testTree(v ManualRunView) g.Node {
 			href := url + "?test=" + strconv.Itoa(n)
 			items[i] = h.Li(h.A(h.Href(href), hx.Get(href), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"),
 				g.Attr("data-test", strconv.Itoa(n)), g.If(current, g.Attr("aria-current", "page")),
-				g.Text(displayName(t.Name))))
+				h.Title(treeName(t.Name)), g.Text(truncate(treeName(t.Name), treeNameMax))))
 		}
 		suites = append(suites, h.Li(h.Details(h.Class("test-tree-suite"), g.If(open, h.Open()),
 			h.Summary(g.Text(displayName(suite.Name))),
@@ -134,6 +134,22 @@ func testTree(v ManualRunView) g.Node {
 		h.Ul(h.Class("test-tree-suites"), suites),
 		h.P(h.Class("test-tree-empty"), g.Attr("hidden"), g.Text("No test matches.")),
 	)
+}
+
+// treeNameMax is how many characters of a test name the side panel shows
+// before it cuts the name with "..."; the link's title has the whole name.
+const treeNameMax = 30
+
+// treeName is a test's name in the side panel: without the ".manual.yaml"
+// every manual test has, underscores as spaces.
+func treeName(name string) string { return displayName(strings.TrimSuffix(name, ".manual.yaml")) }
+
+// truncate cuts s to max characters followed by "...", when it is longer.
+func truncate(s string, max int) string {
+	if r := []rune(s); len(r) > max {
+		return strings.TrimRight(string(r[:max]), " ") + "..."
+	}
+	return s
 }
 
 // displayName shows underscores as spaces (login_with_email → login with email).

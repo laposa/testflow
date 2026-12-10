@@ -1308,6 +1308,7 @@ header {
 
   summary {
     padding: 0.4rem 0.25rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--body);
     text-decoration: none;
@@ -1341,9 +1342,13 @@ header {
     display: block;
     padding: 0.35rem 0.75rem;
     border-left: 2px solid var(--light-gray);
+    font-size: 0.8125rem;
     color: inherit;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    /* Long names are cut to 20 characters on the server; never wrap. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     &:hover,
     &:focus-visible {

@@ -159,7 +159,7 @@ func TestManualWizard(t *testing.T) {
 		// and the current test marked; its links load a test with htmx.
 		`<aside class="test-tree" aria-label="Tests">`,
 		`<details class="test-tree-suite" open><summary>auth</summary>`,
-		`<a href="/sessions/3/runs/20/manual?test=2" hx-get="/sessions/3/runs/20/manual?test=2" hx-target="#manual-run-content" hx-swap="innerHTML" data-test="2" aria-current="page">logout.manual.yaml</a>`,
+		`<a href="/sessions/3/runs/20/manual?test=2" hx-get="/sessions/3/runs/20/manual?test=2" hx-target="#manual-run-content" hx-swap="innerHTML" data-test="2" aria-current="page" title="logout">logout</a>`,
 		`<input type="search" class="test-tree-filter" placeholder="Filter tests…" aria-label="Filter tests" autocomplete="off" hidden>`,
 	)
 	// htmx swaps only the wizard: the panel, with its filter, stays.
