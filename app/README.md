@@ -72,6 +72,7 @@ All commands run from `app/`.
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `cp .env.example .env`                | local settings (git-ignored; see spec §5)                                           |
 | `make run`                            | run the server on `:8080` with `.env`, applying migrations first                    |
+| `make dev`                            | like `make run`, but rebuilds and restarts the server when a Go file changes        |
 | `make test`                           | unit and handler tests                                                              |
 | `make check`                          | `gofmt`, `go vet`, tests, integration tests: what CI runs, also run before every PR |
 | `make build`                          | static binary in `bin/testflow`                                                     |
@@ -91,7 +92,10 @@ The binary has subcommands:
 
 With `STATIC_DIR=internal/web/static` (set in `.env.example`), `make run`
 serves CSS, JS and icons from the source tree, so edits show on a browser
-reload. Go code and views still need a restart.
+reload. Go code and views need a restart, which `make dev` does for you: it
+checks `cmd/`, `internal/`, `go.mod` and `go.sum` once a second, rebuilds on a
+change and restarts the server (refresh the browser to see it). A build that
+fails is reported and the previous server keeps running.
 
 `make run` needs a Postgres: `docker compose -f deploy/docker-compose.yaml up -d
 postgres` starts the one `.env.example` points to.
