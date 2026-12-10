@@ -14,13 +14,9 @@ $(shell mkdir -p $(GO_CACHE))
 DOCKER_GO = docker run --rm -i --init -u $(shell id -u):$(shell id -g) --network host \
 	-v $(CURDIR):/src -w /src -v $(GO_CACHE):/cache \
 	-e HOME=/cache -e GOPATH=/cache/go -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod \
-	-e CGO_ENABLED -e TEST_DATABASE_URL $(DOCKER_GO_ENV) $(GO_IMAGE)
+	-e CGO_ENABLED -e TEST_DATABASE_URL $(GO_IMAGE)
 GO    ?= $(DOCKER_GO) go
 GOFMT ?= $(DOCKER_GO) gofmt
-# `make run` forwards the variables named in .env into the container. Their
-# values come from the shell that sourced .env, so quoting works the same as
-# with a local Go (docker --env-file would keep the quotes).
-run: DOCKER_GO_ENV = $(shell sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}\([A-Za-z_][A-Za-z0-9_]*\)=.*/-e \2/p' .env 2>/dev/null)
 else
 GO    ?= go
 GOFMT ?= gofmt
@@ -35,12 +31,22 @@ TEST_DATABASE_URL ?= postgres://testflow:testflow@localhost:$(POSTGRES_PORT)/tes
 
 HTMX_DIR := internal/web/static
 
-.PHONY: run test test-integration lint check build docker docker-up docker-down update-htmx clean
+.PHONY: run dev test test-integration lint check build docker docker-up docker-down update-htmx clean
 
-## run: start the server locally with settings from .env (applies migrations)
+## run: start the server locally with settings from .env (applies migrations).
+# It builds bin/testflow-run (in Docker without a local Go) and runs it on
+# the host, so Ctrl+C reaches the server itself and it frees the port. With
+# `go run` in Docker the signal stopped at go run, which left the server
+# and its container running.
 run:
 	@test -f .env || { echo ".env missing: cp .env.example .env"; exit 1; }
-	set -a && . ./.env && set +a && $(GO) run -ldflags "$(LDFLAGS)" ./cmd/testflow serve -migrate
+	CGO_ENABLED=0 $(GO) build -ldflags "$(LDFLAGS)" -o bin/testflow-run ./cmd/testflow
+	set -a && . ./.env && set +a && exec ./bin/testflow-run serve -migrate
+
+## dev: like run, but rebuilds and restarts the server when Go code changes (scripts/dev.sh)
+dev:
+	@test -f .env || { echo ".env missing: cp .env.example .env"; exit 1; }
+	set -a && . ./.env && set +a && GO="$(GO)" LDFLAGS="$(LDFLAGS)" ./scripts/dev.sh
 
 ## test: unit and handler tests (DB tests are skipped without TEST_DATABASE_URL)
 test:

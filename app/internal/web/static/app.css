@@ -970,6 +970,17 @@ header {
   }
 
   .heading {
+    .test-title {
+      margin: 0;
+      font-size: 1.25rem;
+      overflow-wrap: anywhere;
+
+      .suite {
+        font-weight: normal;
+        color: var(--gray);
+      }
+    }
+
     .description {
       margin: 1rem 0;
     }
@@ -1237,51 +1248,123 @@ header {
   }
 }
 
-.test-pagination {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+/* Manual run side panel: the tests by suite (<details>, so suites fold
+ * without JS) beside the wizard. app.js shows the filter and moves the
+ * current mark as htmx swaps the test. On narrow screens it sits above. */
+.manual-run-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
 
-  .pages {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.test-tree {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem 1rem 0;
+
+  @media (max-width: 900px) {
+    position: static;
+    max-height: 40vh;
   }
 
-  select,
-  .test-pagination-search {
-    max-width: 100%;
-    font-size: 1rem;
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--gray);
   }
 
-  .test-pagination-search {
-    width: 50rem;
-  }
+  .test-tree-filter {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem 0.5rem 2rem;
+    border: 1px solid var(--light-gray);
+    border-radius: 6px;
+    font: inherit;
+    background: white url("icons/search.svg") no-repeat 0.6rem center / 1rem;
 
-  .prev,
-  .next {
-    padding: 0 0.5rem;
-    color: inherit;
-    text-decoration: none;
-
-    &::after {
-      font-size: 2rem;
-      line-height: 1;
+    &:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-opaque);
     }
   }
 
-  .prev::after {
-    content: "‹";
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .next::after {
-    content: "›";
+  summary {
+    padding: 0.4rem 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--body);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "▸";
+      display: inline-block;
+      width: 1rem;
+      line-height: 1;
+      text-align: center;
+      color: var(--gray);
+      transition: transform 0.15s ease;
+    }
   }
 
-  .disabled {
-    opacity: 0.3;
+  details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  details ul {
+    margin: 0.25rem 0 0.5rem 0.6rem;
+  }
+
+  details a {
+    display: block;
+    padding: 0.35rem 0.75rem;
+    border-left: 2px solid var(--light-gray);
+    font-size: 0.8125rem;
+    color: inherit;
+    text-decoration: none;
+    /* Long names are cut to 20 characters on the server; never wrap. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--primary);
+    }
+
+    &[aria-current] {
+      border-left-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+      background-color: rgba(95, 158, 160, 0.08);
+    }
+  }
+
+  .test-tree-empty {
+    color: var(--gray);
   }
 }
 

@@ -123,10 +123,8 @@ func TestManualWizard(t *testing.T) {
 		t.Errorf("HX-Replace-Url = %q", got)
 	}
 	assertContains(t, rec.Body.String(),
-		`<form method="get" action="/sessions/3/runs/20/manual" class="pages" hx-get="/sessions/3/runs/20/manual" hx-target="#manual-run-content" hx-swap="innerHTML" hx-trigger="submit, change" hx-sync="this:replace">`,
-		`<select name="test" class="test-pagination-select" aria-label="Test"><option value="">Search …</option><option value="1">1. auth / `,
-		`<option value="2" selected>2. auth / logout.manual.yaml</option>`,
-		`<a class="prev" href="/sessions/3/runs/20/manual?test=1" hx-get="/sessions/3/runs/20/manual?test=1"`,
+		`<div class="manual-wizard" data-test="2">`,
+		`<h3 class="test-title"><span class="suite">auth / </span>logout.manual.yaml</h3>`,
 		`The test case could not be read (test case: yaml:`,
 		`<pre class="manual-test-raw">steps: [ unclosed</pre>`,
 		`<form method="post" action="/sessions/3/runs/20/manual/42" hx-post="/sessions/3/runs/20/manual/42" hx-target="#manual-run-content" hx-swap="innerHTML" hx-sync="this:drop">`,
@@ -142,7 +140,6 @@ func TestManualWizard(t *testing.T) {
 		`<input type="radio" name="step-1" class="radio-pass" aria-label="Mark step 1 as passed">`,
 		`>fine</textarea>`,
 		`<input type="radio" name="result" value="pass" required class="result-pass" checked>`,
-		`<span class="prev disabled" aria-hidden="true"></span>`,
 	)
 	// "login" matches login.manual.yaml: no warning.
 	assertNotContains(t, body, "does not match")
@@ -153,11 +150,20 @@ func TestManualWizard(t *testing.T) {
 		t.Errorf("clamped: HX-Replace-Url = %q", got)
 	}
 	body = rec.Body.String()
-	assertContains(t, body, msgCaseMissing, `value="3"`, `>Submit and finish</button>`, `<span class="next disabled"`)
+	assertContains(t, body, msgCaseMissing, `data-test="3"`, `>Submit and finish</button>`)
 
 	// Without htmx it is a page.
 	body = get(e.h, "/sessions/3/runs/20/manual", cookie).Body.String()
-	assertContains(t, body, "<!doctype html>", `<div id="manual-run-content"><div class="manual-wizard">`, "← Back to the session")
+	assertContains(t, body, "<!doctype html>", `<div id="manual-run-content"><div class="manual-wizard" data-test="2">`, "← Back to the session",
+		// The side panel lists the tests by suite, the current suite open
+		// and the current test marked; its links load a test with htmx.
+		`<aside class="test-tree" aria-label="Tests">`,
+		`<details class="test-tree-suite" open><summary>auth</summary>`,
+		`<a href="/sessions/3/runs/20/manual?test=2" hx-get="/sessions/3/runs/20/manual?test=2" hx-target="#manual-run-content" hx-swap="innerHTML" data-test="2" aria-current="page" title="logout">logout</a>`,
+		`<input type="search" class="test-tree-filter" placeholder="Filter tests…" aria-label="Filter tests" autocomplete="off" hidden>`,
+	)
+	// htmx swaps only the wizard: the panel, with its filter, stays.
+	assertNotContains(t, getHTMX(e, "/sessions/3/runs/20/manual?test=1", cookie).Body.String(), "test-tree")
 
 	// An automated run has no wizard; another session's run is not found.
 	for _, target := range []string{"/sessions/3/runs/7/manual", "/sessions/4/runs/20/manual"} {
@@ -247,7 +253,7 @@ func TestManualSave(t *testing.T) {
 	if rec.Code != http.StatusOK || e.manual.saved[0] != (store.TestResult{TestID: 42, Status: "skipped", Comment: "later"}) {
 		t.Fatalf("skip: status = %d, saved = %+v", rec.Code, e.manual.saved)
 	}
-	assertContains(t, rec.Body.String(), `value="3"`, `action="/sessions/3/runs/20/manual/43"`)
+	assertContains(t, rec.Body.String(), `data-test="3"`, `action="/sessions/3/runs/20/manual/43"`)
 	if got := rec.Header().Get("HX-Replace-Url"); got != "/sessions/3/runs/20/manual?test=3" {
 		t.Errorf("skip: HX-Replace-Url = %q", got)
 	}

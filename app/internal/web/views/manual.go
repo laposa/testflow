@@ -44,14 +44,18 @@ func (v ManualRunView) base() string {
 func ManualRunPage(p Page, ts store.TestSession, v ManualRunView) g.Node {
 	return Layout(p,
 		Section(ts.Name, true,
-			h.Div(h.ID(ManualContentID), ManualRun(v)),
+			h.Div(h.Class("manual-run-layout"),
+				g.If(v.Run.Status == store.RunInProgress, testTree(v)),
+				h.Div(h.ID(ManualContentID), ManualRun(v)),
+			),
 			h.P(h.A(h.Href("/sessions/"+id(ts.ID)), g.Text("← Back to the session"))),
 		),
 	)
 }
 
-// ManualRun ports livewire/runs/manual-test-run (the pagination) and
-// manual-test-form: one test case with its steps, and the result form.
+// ManualRun ports livewire/runs/manual-test-run and manual-test-form: one
+// test case with its steps, and the result form. The side panel
+// (testTree) moves between tests.
 // Every link and form works without JS; htmx replaces #manual-run-content
 // with the answer instead.
 func ManualRun(v ManualRunView) g.Node {
@@ -67,8 +71,7 @@ func ManualRun(v ManualRunView) g.Node {
 	if v.Draft != nil {
 		res, answered = *v.Draft, true
 	}
-	return h.Div(h.Class("manual-wizard"),
-		pagination(v),
+	return h.Div(h.Class("manual-wizard"), g.Attr("data-test", strconv.Itoa(v.Index+1)),
 		h.Div(h.Class("manual-test"),
 			testCaseHeading(v),
 			g.If(len(v.Errors) > 0, ErrorList(v.Errors)),
@@ -94,6 +97,64 @@ func ManualRun(v ManualRunView) g.Node {
 	)
 }
 
+// testTree is the side panel: every test by name, grouped by suite in
+// collapsible <details>, the current one marked. It sits outside
+// #manual-run-content, so the filter, the open suites and the scroll
+// position stay as htmx swaps the test; app.js moves the mark (from the
+// wizard's data-test) and filters the tree as the tester types. Without JS
+// the links load the page and the filter stays hidden.
+func testTree(v ManualRunView) g.Node {
+	url := v.base() + "/manual"
+	n := 0
+	suites := make(g.Group, 0, len(v.Service.Suites))
+	for _, suite := range v.Service.Suites {
+		if len(suite.Tests) == 0 {
+			continue
+		}
+		open := false
+		items := make(g.Group, len(suite.Tests))
+		for i, t := range suite.Tests {
+			n++
+			current := n-1 == v.Index
+			open = open || current
+			href := url + "?test=" + strconv.Itoa(n)
+			items[i] = h.Li(h.A(h.Href(href), hx.Get(href), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"),
+				g.Attr("data-test", strconv.Itoa(n)), g.If(current, g.Attr("aria-current", "page")),
+				h.Title(treeName(t.Name)), g.Text(truncate(treeName(t.Name), treeNameMax))))
+		}
+		suites = append(suites, h.Li(h.Details(h.Class("test-tree-suite"), g.If(open, h.Open()),
+			h.Summary(g.Text(displayName(suite.Name))),
+			h.Ul(items),
+		)))
+	}
+	return h.Aside(h.Class("test-tree"), g.Attr("aria-label", "Tests"),
+		h.H3(g.Text("Manual test run")),
+		h.Input(h.Type("search"), h.Class("test-tree-filter"), h.Placeholder("Filter tests…"),
+			g.Attr("aria-label", "Filter tests"), h.AutoComplete("off"), g.Attr("hidden")),
+		h.Ul(h.Class("test-tree-suites"), suites),
+		h.P(h.Class("test-tree-empty"), g.Attr("hidden"), g.Text("No test matches.")),
+	)
+}
+
+// treeNameMax is how many characters of a test name the side panel shows
+// before it cuts the name with "..."; the link's title has the whole name.
+const treeNameMax = 30
+
+// treeName is a test's name in the side panel: without the ".manual.yaml"
+// every manual test has, underscores as spaces.
+func treeName(name string) string { return displayName(strings.TrimSuffix(name, ".manual.yaml")) }
+
+// truncate cuts s to max characters followed by "...", when it is longer.
+func truncate(s string, max int) string {
+	if r := []rune(s); len(r) > max {
+		return strings.TrimRight(string(r[:max]), " ") + "..."
+	}
+	return s
+}
+
+// displayName shows underscores as spaces (login_with_email → login with email).
+func displayName(name string) string { return strings.ReplaceAll(name, "_", " ") }
+
 func submitLabel(v ManualRunView) string {
 	if v.Index == len(v.Tests)-1 {
 		return "Submit and finish"
@@ -101,61 +162,20 @@ func submitLabel(v ManualRunView) string {
 	return "Submit"
 }
 
-// pagination is the "‹ test ›" bar: links, and a GET form whose dropdown
-// jumps to a test.
-func pagination(v ManualRunView) g.Node {
-	url := v.base() + "/manual"
-	link := func(class, label string, index int) g.Node {
-		if index < 0 || index >= len(v.Tests) {
-			return h.Span(h.Class(class+" disabled"), g.Attr("aria-hidden", "true"))
-		}
-		href := url + "?test=" + strconv.Itoa(index+1)
-		return h.A(h.Class(class), h.Href(href), hx.Get(href), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"),
-			g.Attr("aria-label", label))
-	}
-	return h.Nav(h.Class("test-pagination"), g.Attr("aria-label", "Tests"),
-		link("prev", "Previous test", v.Index-1),
-		// Picking a test fires change: htmx loads it (replace keeps only the
-		// last request). Without JS the Go button submits the form.
-		h.Form(h.Method("get"), h.Action(url), h.Class("pages"),
-			hx.Get(url), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"), hx.Trigger("submit, change"),
-			hx.Sync("this:replace"),
-			testSelect(v),
-			h.NoScript(h.Button(h.Type("submit"), g.Text("Go"))),
-		),
-		link("next", "Next test", v.Index+1),
-	)
-}
-
-// testSelect is the pagination dropdown: "Search …", then one option per
-// test, its value the test number and its label "n. suite / name" with
-// underscores shown as spaces. app.js
-// swaps the dropdown for a text field with these tests as a datalist when
-// "Search …" is chosen; without JS that choice opens the first open test.
-func testSelect(v ManualRunView) g.Node {
-	options := make(g.Group, len(v.Tests), len(v.Tests)+1)
-	for i, t := range v.Tests {
-		n := strconv.Itoa(i + 1)
-		label := t.Name
-		if suite := suiteOf(v.Service, t.ID); suite != "" {
-			label = suite + " / " + t.Name
-		}
-		// Underscores read as spaces (login_with_email → login with email).
-		label = strings.ReplaceAll(label, "_", " ")
-		options[i] = h.Option(h.Value(n), g.If(i == v.Index, h.Selected()), g.Text(n+". "+label))
-	}
-	return h.Select(h.Name("test"), h.Class("test-pagination-select"), g.Attr("aria-label", "Test"),
-		h.Option(h.Value(""), g.Text("Search …")), options)
-}
-
 // testCaseHeading is the description from the file, when it parsed, and
-// the warnings. The test's suite and name are in the dropdown above.
+// the warnings, under the test's "suite / name".
 func testCaseHeading(v ManualRunView) g.Node {
 	description := ""
 	if c := v.Case; c != nil {
 		description = c.Description
 	}
+	t := v.Tests[v.Index]
+	suite := suiteOf(v.Service, t.ID)
 	return h.Div(h.Class("heading"),
+		h.H3(h.Class("test-title"),
+			g.If(suite != "", h.Span(h.Class("suite"), g.Text(displayName(suite)+" / "))),
+			g.Text(displayName(t.Name)),
+		),
 		h.Div(h.Class("description"),
 			g.If(description != "", h.Span(h.Title("description"), g.Text(description))),
 			g.If(len(v.Warnings) > 0, h.Div(h.Class("error"), h.Role("alert"),
@@ -166,6 +186,7 @@ func testCaseHeading(v ManualRunView) g.Node {
 	)
 }
 
+// suiteOf is the name of the suite that holds the test, or "".
 func suiteOf(svc store.Service, testID int64) string {
 	for _, suite := range svc.Suites {
 		for _, t := range suite.Tests {

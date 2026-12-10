@@ -620,13 +620,15 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
 - **Wizard** (`GET /sessions/{id}/runs/{run}/manual`, legacy `ManualTestRun` in a
   modal). "Complete manual tests", on the session page and the run page, is a
   plain link that opens the wizard as its own page (not a dialog, unlike
-  legacy). It shows one test at a time, with ‹ › links and a dropdown of the
-  tests ("N. suite / name"; a GET form, `?test=N`, clamped to the range; htmx
-  sends it on change, and a `<noscript>` "Go" button submits it without JS).
-  Its first option, "Search …", makes `app.js` swap the dropdown for a text
-  field with the same tests in a `<datalist>`; picking one loads it, Escape or
-  leaving the field without a match brings the dropdown back. Without JS,
-  "Search …" opens the first test without a result.
+  legacy). It shows one test at a time. Beside it, a side panel lists every
+  test by name (without `.manual.yaml`, cut to 30 characters and "...", the
+  whole name in the link's title), grouped by suite in collapsible `<details>` (the current test's
+  suite open, the test marked); each is a link (a GET, `?test=N`, clamped to
+  the range) that htmx loads into the wizard. The panel is outside
+  `#manual-run-content`, so htmx keeps it as the test changes; `app.js` moves
+  the mark, and shows a filter field above the tree that hides tests whose name
+  (not their suite's) does not contain the text (Enter opens the first match, Escape
+  clears it). Without JS the filter stays hidden and the links load the page.
   `app.js` scrolls to the top when a new test arrives. Each htmx answer that
   shows a test sends `HX-Replace-Url: …/manual?test=N`, so the address bar names
   the current test and a reload or a shared link opens it. It replaces the
@@ -637,7 +639,7 @@ Legacy: `app/Actions/Session/CreateManualSessionRun.php`, `Livewire/Runs/*`.
   (a file at a commit never changes; legacy cached each case for an hour). The
   cache holds at most 16 MiB, starting over when full, and skips files over
   1 MiB; "Show file contents" (§8.4) uses it too:
-  the description (the suite and name are in the dropdown), the steps table (actions, inputs with a copy
+  a "suite / name" heading (underscores shown as spaces), the description, the steps table (actions, inputs with a copy
   button on each value, expected results), and warnings such as a name/file
   mismatch above it. A file GitHub does not have, or a GitHub error, shows a
   message instead; the result can still be recorded. Every link and form
