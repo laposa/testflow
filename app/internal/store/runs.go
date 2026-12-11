@@ -83,6 +83,9 @@ type TestResult struct {
 	Comment        string
 	FailureMessage string
 	Duration       float64 // seconds
+	// Steps are the tester's marks on a manual test's steps, in step order:
+	// ResultPass, ResultFail or "" for a step left unmarked.
+	Steps []string
 }
 
 const runColumns = `r.id, r.service_id, r.type, r.status, r.result_log IS NOT NULL, r.run_log IS NOT NULL, r.passed IS NOT NULL,
@@ -152,14 +155,17 @@ func (s *Store) RunDetail(ctx context.Context, sessionID, runID int64) (RunDetai
 		return RunDetail{}, notFound(err)
 	}
 	rows, err := s.db.Query(ctx, `
-		SELECT test_id, status, COALESCE(comment, ''), COALESCE(failure_message, ''), COALESCE(duration, 0)
+		SELECT test_id, status, COALESCE(comment, ''), COALESCE(failure_message, ''), COALESCE(duration, 0), steps
 		FROM run_test_results WHERE run_id = $1`, runID)
 	if err != nil {
 		return RunDetail{}, fmt.Errorf("run test results: %w", err)
 	}
 	results, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (TestResult, error) {
 		var t TestResult
-		err := row.Scan(&t.TestID, &t.Status, &t.Comment, &t.FailureMessage, &t.Duration)
+		err := row.Scan(&t.TestID, &t.Status, &t.Comment, &t.FailureMessage, &t.Duration, &t.Steps)
+		if len(t.Steps) == 0 {
+			t.Steps = nil // automated results, and manual ones without marks
+		}
 		return t, err
 	})
 	if err != nil {

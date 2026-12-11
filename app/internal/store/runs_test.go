@@ -2,6 +2,7 @@ package store_test
 
 import (
 	"errors"
+	"reflect"
 	"testing"
 	"time"
 
@@ -116,11 +117,11 @@ func TestRuns(t *testing.T) {
 		d.Skipped != 0 || d.Duration != 4.5 || d.ResultLog != report || d.RunLog != "the log" || d.Syncing(time.Now()) {
 		t.Errorf("detail = %+v", d.Run)
 	}
-	if r := d.Results[tests[1].ID]; r != (store.TestResult{TestID: tests[1].ID, Status: "fail", Comment: "see video", FailureMessage: "boom", Duration: 3}) {
+	if r := d.Results[tests[1].ID]; !reflect.DeepEqual(r, store.TestResult{TestID: tests[1].ID, Status: "fail", Comment: "see video", FailureMessage: "boom", Duration: 3}) {
 		t.Errorf("result = %+v", r)
 	}
 	results, err := s.SessionResults(ctx, sessionID)
-	if err != nil || len(results) != 1 || len(results[run.ID]) != 2 || results[run.ID][tests[1].ID] != d.Results[tests[1].ID] {
+	if err != nil || len(results) != 1 || len(results[run.ID]) != 2 || !reflect.DeepEqual(results[run.ID][tests[1].ID], d.Results[tests[1].ID]) {
 		t.Errorf("session results = %+v, %v", results, err)
 	}
 	if other, err := s.SessionResults(ctx, sessionID+1); err != nil || len(other) != 0 {

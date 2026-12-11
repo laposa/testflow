@@ -2,6 +2,7 @@ package store_test
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -60,7 +61,7 @@ func TestManualRuns(t *testing.T) {
 	for _, r := range []store.TestResult{
 		{TestID: a.ID, Status: "fail", Comment: "button missing"},
 		{TestID: b.ID, Status: "pass"},
-		{TestID: a.ID, Status: "pass", Comment: "fixed"},
+		{TestID: a.ID, Status: "pass", Comment: "fixed", Steps: []string{"pass", "", "pass"}},
 	} {
 		if err := s.SaveManualResult(ctx, run.ID, r); err != nil {
 			t.Fatal(err)
@@ -71,11 +72,15 @@ func TestManualRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !d.HasTotals || d.Passed != 2 || d.Failed != 0 || d.Skipped != 0 || d.FinishedAt != nil ||
-		d.Results[a.ID].Comment != "fixed" || len(d.Results) != 2 {
+		d.Results[a.ID].Comment != "fixed" || !slices.Equal(d.Results[a.ID].Steps, []string{"pass", "", "pass"}) ||
+		d.Results[b.ID].Steps != nil || len(d.Results) != 2 {
 		t.Errorf("after saving = %+v %+v", d.Run, d.Results)
 	}
 	if err := s.SaveManualResult(ctx, run.ID, store.TestResult{TestID: api.Suites[0].Tests[0].ID, Status: "pass"}); !errors.Is(err, store.ErrNotFound) {
 		t.Errorf("test of another service: err = %v, want ErrNotFound", err)
+	}
+	if err := s.SaveManualResult(ctx, run.ID, store.TestResult{TestID: c.ID, Status: "pass", Steps: []string{"skipped"}}); err == nil {
+		t.Error("invalid step status: no error")
 	}
 	if err := s.SaveManualResult(ctx, run.ID, store.TestResult{TestID: c.ID, Status: "error"}); err == nil {
 		t.Error("invalid status saved")

@@ -6,6 +6,7 @@ import (
 	"html"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -131,7 +132,7 @@ func TestManualWizard(t *testing.T) {
 		`<a class="prev" href="/sessions/3/runs/20/manual?test=1" hx-get="/sessions/3/runs/20/manual?test=1"`,
 		`The test case could not be read (test case: yaml:`,
 		`<pre class="manual-test-raw">steps: [ unclosed</pre>`,
-		`<form method="post" action="/sessions/3/runs/20/manual/42" hx-post="/sessions/3/runs/20/manual/42" hx-target="#manual-run-content" hx-swap="innerHTML" hx-sync="this:drop">`,
+		`<form id="manual-result" method="post" action="/sessions/3/runs/20/manual/42" hx-post="/sessions/3/runs/20/manual/42" hx-target="#manual-run-content" hx-swap="innerHTML" hx-sync="this:drop">`,
 		`>Submit</button>`,
 	)
 
@@ -141,7 +142,7 @@ func TestManualWizard(t *testing.T) {
 		`<span title="description">User can log in.</span><a class="edit-test" href="https://github.com/laposa/shop/edit/main/m/login.manual.yaml" target="_blank" rel="noopener" title="Edit the test file on GitHub">Edit on GitHub</a>`,
 		`<td>1</td><td>Open the page<div class="input"><div>user: A user: <button type="button" class="copy-to-clipboard" title="Copy to clipboard">qa@example.com</button></div><div>locale: en</div></div></td>`,
 		`<ul class="bullet-list"><li>It opens</li><li>Form shown</li></ul>`,
-		`<input type="radio" name="step-1" class="radio-pass" aria-label="Mark step 1 as passed">`,
+		`<input type="radio" name="step-1" value="pass" form="manual-result" class="radio-pass" aria-label="Mark step 1 as passed">`,
 		`>fine</textarea>`,
 		`<input type="radio" name="result" value="pass" required class="result-pass" checked>`,
 		`<span class="prev disabled" aria-hidden="true"></span>`,
@@ -265,7 +266,7 @@ func TestManualSave(t *testing.T) {
 
 	// Skip wins over a chosen result and moves on to the next test.
 	rec = postHTMX(e, "/sessions/3/runs/20/manual/42", url.Values{"result": {"pass"}, "skip": {"1"}, "comment": {"later"}}, cookie)
-	if rec.Code != http.StatusOK || e.manual.saved[0] != (store.TestResult{TestID: 42, Status: "skipped", Comment: "later"}) {
+	if rec.Code != http.StatusOK || !reflect.DeepEqual(e.manual.saved[0], store.TestResult{TestID: 42, Status: "skipped", Comment: "later"}) {
 		t.Fatalf("skip: status = %d, saved = %+v", rec.Code, e.manual.saved)
 	}
 	assertContains(t, rec.Body.String(), `value="3"`, `action="/sessions/3/runs/20/manual/43"`)
@@ -278,6 +279,18 @@ func TestManualSave(t *testing.T) {
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/sessions/3/runs/20/manual?test=2" {
 		t.Errorf("non-htmx save = %d %q", rec.Code, rec.Header().Get("Location"))
 	}
+
+	// The step marks are saved in step order, unmarked steps as "" and
+	// other values ignored, and shown again on the test.
+	marks := url.Values{"result": {"fail"}, "step-1": {"pass"}, "step-2": {"maybe"}, "step-3": {"fail"}}
+	postHTMX(e, "/sessions/3/runs/20/manual/41", marks, cookie)
+	if got := e.manual.saved[len(e.manual.saved)-1].Steps; !reflect.DeepEqual(got, []string{"pass", "", "fail"}) {
+		t.Errorf("steps = %q", got)
+	}
+	assertContains(t, getHTMX(e, "/sessions/3/runs/20/manual?test=1", cookie).Body.String(),
+		`<input type="radio" name="step-1" value="pass" form="manual-result" class="radio-pass" aria-label="Mark step 1 as passed" checked>`,
+		`<input type="radio" name="step-1" value="fail" form="manual-result" class="radio-fail" aria-label="Mark step 1 as failed">`,
+	)
 
 	// The last test finishes the run and links to the results.
 	rec = postHTMX(e, "/sessions/3/runs/20/manual/43", url.Values{"result": {"pass"}}, cookie)

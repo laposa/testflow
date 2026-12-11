@@ -77,7 +77,8 @@ func (s *server) saveManual(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	res := store.TestResult{TestID: testID, Status: r.PostForm.Get("result"), Comment: r.PostForm.Get("comment")}
+	res := store.TestResult{TestID: testID, Status: r.PostForm.Get("result"), Comment: r.PostForm.Get("comment"),
+		Steps: stepMarks(r.PostForm)}
 	if r.PostForm.Has("skip") {
 		res.Status = store.ResultSkipped
 	}
@@ -160,6 +161,27 @@ func (s *server) finishManual(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.renderRuns(w, r, http.StatusOK, ts, parseRunState(r), msgs, isHTMX(r))
+}
+
+// maxSteps bounds the step-N fields read from the form.
+const maxSteps = 500
+
+// stepMarks are the step-N radios of the form (N from 1), in step order:
+// pass, fail or "" for a step left unmarked, up to the last marked step.
+// Other values are ignored.
+func stepMarks(form url.Values) []string {
+	var marks []string
+	for n := 1; n <= maxSteps; n++ {
+		v := form.Get("step-" + strconv.Itoa(n))
+		if v != store.ResultPass && v != store.ResultFail {
+			continue
+		}
+		for len(marks) < n-1 {
+			marks = append(marks, "")
+		}
+		marks = append(marks, v)
+	}
+	return marks
 }
 
 // manualURL is the wizard page at the test with the given 0-based index.
