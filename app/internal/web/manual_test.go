@@ -67,6 +67,7 @@ func manualEnv(t *testing.T) (*testEnv, *http.Cookie) {
 	e, cookie := runsEnv(t)
 	ts := e.testSessions.sessions[3]
 	ts.Services[2].CommitSHA = "disc"
+	ts.Services[2].Branch = "main"
 	ts.Services[2].Suites = []store.Suite{{ID: 30, Name: "auth", Tests: []store.Test{
 		{ID: 41, Name: "login.manual.yaml", Path: "m/login.manual.yaml"},
 		{ID: 42, Name: "logout.manual.yaml", Path: "m/logout.manual.yaml"},
@@ -136,7 +137,7 @@ func TestManualWizard(t *testing.T) {
 	// Test 1 parses; its result is preselected with the comment.
 	body := getHTMX(e, "/sessions/3/runs/20/manual?test=1", cookie).Body.String()
 	assertContains(t, body,
-		`<span title="description">User can log in.</span>`,
+		`<span title="description">User can log in.</span><a class="edit-test" href="https://github.com/laposa/shop/edit/main/m/login.manual.yaml" target="_blank" rel="noopener" title="Edit the test file on GitHub">Edit on GitHub</a>`,
 		`<td>1</td><td>Open the page<div class="input"><div>user: A user: <button type="button" class="copy-to-clipboard" title="Copy to clipboard">qa@example.com</button></div><div>locale: en</div></div></td>`,
 		`<ul class="bullet-list"><li>It opens</li><li>Form shown</li></ul>`,
 		`<input type="radio" name="step-1" class="radio-pass" aria-label="Mark step 1 as passed">`,

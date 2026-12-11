@@ -105,7 +105,7 @@ func runsEnv(t *testing.T) (*testEnv, *http.Cookie) {
 	cookie := e.signIn("Ada")
 	now := time.Now()
 	web := store.Service{ID: 10, SessionID: 3, Type: "automated", Name: "web", RepositoryName: "laposa/shop",
-		CommitSHA: "disc", WorkflowID: 55,
+		CommitSHA: "disc", WorkflowID: 55, Branch: "main",
 		Suites: []store.Suite{{ID: 20, Name: "checkout", Tests: []store.Test{
 			{ID: 31, Name: "pay.cy.js", Path: "tests/web/tests/checkout/pay.cy.js"},
 			{ID: 32, Name: "refund.cy.js", Path: "tests/web/tests/checkout/refund.cy.js"},
@@ -344,8 +344,9 @@ func TestRunPage(t *testing.T) {
 		"and ran for 2 minutes 5 seconds.",
 		`<span class="run-status run-status--failure">failure</span>`,
 		`<span class="pass">2 passed</span>, <span class="fail">1 failed</span> and <span class="skip">0 skipped</span>`,
-		`<a href="/sessions/3/runs/7/tests/31" target="_blank" rel="noopener" data-test-file title="Show file contents">pay.cy.js</a>`,
+		`<a href="/sessions/3/runs/7/tests/31" target="_blank" rel="noopener" data-test-file data-edit-url="https://github.com/laposa/shop/edit/main/tests/web/tests/checkout/pay.cy.js" title="Show file contents">pay.cy.js</a>`,
 		`<dialog id="test-dialog" class="test-dialog" aria-labelledby="test-dialog-title">`,
+		`<a class="edit-test" href="#" target="_blank" rel="noopener" title="Edit the test file on GitHub" hidden>Edit on GitHub</a>`,
 		`<form method="dialog"><button type="submit" class="close" aria-label="Close">×</button></form>`,
 		`<div class="loading"><div class="loading-overlay relative" role="status" aria-label="Loading the test file"><svg`,
 		`<span class="test-status pass" title="Execution time 1.2s" aria-label="pass"></span>`,

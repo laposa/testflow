@@ -97,6 +97,7 @@
     const title = dialog.querySelector('h2');
     const loading = dialog.querySelector('.loading');
     const content = dialog.querySelector('.content');
+    const edit = dialog.querySelector('.edit-test');
     let current = null; // the request in flight, aborted by the next one
 
     function show(text, failed) {
@@ -116,6 +117,9 @@
         const request = new AbortController();
         current = request;
         title.textContent = link.textContent;
+        const editURL = link.dataset.editUrl || '';
+        edit.href = editURL || '#';
+        edit.hidden = !editURL;
         loading.hidden = false;
         content.hidden = true;
         dialog.showModal();

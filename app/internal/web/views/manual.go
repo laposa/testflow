@@ -155,15 +155,28 @@ func testCaseHeading(v ManualRunView) g.Node {
 	if c := v.Case; c != nil {
 		description = c.Description
 	}
+	edit := editURL(v.Service, v.Tests[v.Index])
 	return h.Div(h.Class("heading"),
 		h.Div(h.Class("description"),
 			g.If(description != "", h.Span(h.Title("description"), g.Text(description))),
+			g.If(edit != "" && v.LoadError == "", h.A(h.Class("edit-test"), h.Href(edit), h.Target("_blank"),
+				h.Rel("noopener"), h.Title("Edit the test file on GitHub"), g.Text("Edit on GitHub"))),
 			g.If(len(v.Warnings) > 0, h.Div(h.Class("error"), h.Role("alert"),
 				g.Text("This test contains the following errors, which may affect the result of the run:"),
 				h.Ul(g.Map(v.Warnings, func(w string) g.Node { return h.Li(g.Text(w)) })),
 			)),
 		),
 	)
+}
+
+// editURL is the GitHub editor for the test's file on the service's
+// branch, or "" when the branch is not known (GitHub edits branches only).
+func editURL(svc store.Service, t store.Test) string {
+	if svc.RepositoryName == "" || svc.Branch == "" || t.Path == "" {
+		return ""
+	}
+	return "https://github.com/" + escapeSegments(svc.RepositoryName) + "/edit/" +
+		escapeSegments(svc.Branch) + "/" + escapeSegments(strings.TrimPrefix(t.Path, "/"))
 }
 
 func suiteOf(svc store.Service, testID int64) string {

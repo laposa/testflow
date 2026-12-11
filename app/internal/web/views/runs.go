@@ -266,7 +266,7 @@ func RunPage(p Page, ts store.TestSession, svc store.Service, d store.RunDetail,
 				h.Ul(h.Class("session-selected-suites run-tests"),
 					g.Map(svc.Suites, func(suite store.Suite) g.Node {
 						return h.Li(g.Text(suite.Name),
-							h.Ul(g.Map(suite.Tests, func(t store.Test) g.Node { return runTest(base, d, t) })),
+							h.Ul(g.Map(suite.Tests, func(t store.Test) g.Node { return runTest(base, svc, d, t) })),
 						)
 					}),
 				),
@@ -295,8 +295,14 @@ func testDialog() g.Node {
 		h.Div(h.Class("test-dialog-body"),
 			h.Div(h.Class("test-dialog-header"),
 				h.H2(h.ID(TestDialogID+"-title")),
-				h.Form(h.Method("dialog"),
-					h.Button(h.Type("submit"), h.Class("close"), g.Attr("aria-label", "Close"), g.Text("×")),
+				h.Div(h.Class("test-dialog-actions"),
+					// app.js sets the href from the test link's data-edit-url
+					// and hides it when the link has none.
+					h.A(h.Class("edit-test"), h.Href("#"), h.Target("_blank"), h.Rel("noopener"),
+						h.Title("Edit the test file on GitHub"), g.Attr("hidden"), g.Text("Edit on GitHub")),
+					h.Form(h.Method("dialog"),
+						h.Button(h.Type("submit"), h.Class("close"), g.Attr("aria-label", "Close"), g.Text("×")),
+					),
 				),
 			),
 			// The spinner while the file loads (legacy: a relative loading
@@ -309,13 +315,16 @@ func testDialog() g.Node {
 
 // runTest is one test of the run page: its name links to the file at the
 // run's commit, followed by its result, or "not found" if the report does
-// not mention it.
-func runTest(base string, d store.RunDetail, t store.Test) g.Node {
+// not mention it. data-edit-url is the GitHub editor for the dialog's
+// "Edit on GitHub" link.
+func runTest(base string, svc store.Service, d store.RunDetail, t store.Test) g.Node {
 	res, ok := d.Results[t.ID]
+	edit := editURL(svc, t)
 	return h.Li(h.Class("test-file"),
 		// app.js opens it in the dialog; without JS it opens in a new tab.
 		h.A(h.Href(base+"/runs/"+id(d.ID)+"/tests/"+id(t.ID)), h.Target("_blank"), h.Rel("noopener"),
-			g.Attr("data-test-file"), h.Title("Show file contents"), g.Text(t.Name)),
+			g.Attr("data-test-file"), g.If(edit != "", g.Attr("data-edit-url", edit)),
+			h.Title("Show file contents"), g.Text(t.Name)),
 		g.Text(" "), testStatus(d.Run, res, ok),
 		testComment(res, ok),
 	)

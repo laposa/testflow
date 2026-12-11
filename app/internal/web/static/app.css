@@ -830,6 +830,18 @@ header {
     }
   }
 
+  .test-dialog-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+
+    .edit-test {
+      font-size: 0.875em;
+      white-space: nowrap;
+    }
+  }
+
   .close {
     padding: 0 0.5rem;
     border: none;
@@ -972,6 +984,12 @@ header {
   .heading {
     .description {
       margin: 1rem 0;
+
+      .edit-test {
+        margin-left: 0.5rem;
+        font-size: 0.875em;
+        white-space: nowrap;
+      }
     }
   }
 
