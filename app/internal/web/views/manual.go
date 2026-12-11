@@ -17,6 +17,10 @@ import (
 // requests replace.
 const ManualContentID = "manual-run-content"
 
+// ManualFormID is the result form; the step radios outside it join it
+// with form="…" so that their marks are sent and stored.
+const ManualFormID = "manual-result"
+
 // ManualRunView is the manual run wizard at one test (spec §8.7).
 type ManualRunView struct {
 	SessionID int64
@@ -75,8 +79,8 @@ func ManualRun(v ManualRunView) g.Node {
 		h.Div(h.Class("manual-test"),
 			testCaseHeading(v),
 			g.If(len(v.Errors) > 0, ErrorList(v.Errors)),
-			testCaseBody(v),
-			h.Form(h.Method("post"), h.Action(v.base()+"/manual/"+id(t.ID)),
+			testCaseBody(v, res.Steps),
+			h.Form(h.ID(ManualFormID), h.Method("post"), h.Action(v.base()+"/manual/"+id(t.ID)),
 				hx.Post(v.base()+"/manual/"+id(t.ID)), hx.Target("#"+ManualContentID), hx.Swap("innerHTML"),
 				hx.Sync("this:drop"),
 				h.Textarea(h.Name("comment"), h.Placeholder("Additional information"), g.Attr("aria-label", "Comment"),
@@ -241,7 +245,8 @@ func suiteOf(svc store.Service, testID int64) string {
 }
 
 // testCaseBody is the steps table, or what went wrong reading the file.
-func testCaseBody(v ManualRunView) g.Node {
+// steps are the marks to preselect on the steps, from the saved result.
+func testCaseBody(v ManualRunView, steps []string) g.Node {
 	switch {
 	case v.LoadError != "":
 		return h.P(h.Class("alert"), h.Role("alert"), g.Text(v.LoadError))
@@ -264,11 +269,11 @@ func testCaseBody(v ManualRunView) g.Node {
 				)), stepImages(v, t, s.ActionImages, "Step "+n+" action")),
 				h.Td(h.Ul(h.Class("bullet-list"), g.Map(s.Result, func(r string) g.Node { return h.Li(g.Text(r)) })),
 					stepImages(v, t, s.ResultImages, "Step "+n+" expected result")),
-				// Aids only: app.js picks Pass when every step passed and
-				// Fail when one failed. They are not sent.
+				// Stored with the result. app.js also picks Pass when
+				// every step passed and Fail when one failed.
 				h.Td(h.Div(h.Class("radio-wrapper"),
-					stepRadio(n, "pass", "Mark step "+n+" as passed"),
-					stepRadio(n, "fail", "Mark step "+n+" as failed"),
+					stepRadio(n, store.ResultPass, "Mark step "+n+" as passed", stepMark(steps, s.i) == store.ResultPass),
+					stepRadio(n, store.ResultFail, "Mark step "+n+" as failed", stepMark(steps, s.i) == store.ResultFail),
 				)),
 			)
 		})),
@@ -348,9 +353,18 @@ func inputLine(in testcase.Input) g.Node {
 		h.Button(h.Type("button"), h.Class("copy-to-clipboard"), h.Title("Copy to clipboard"), g.Text(in.Value)))
 }
 
-func stepRadio(n, result, label string) g.Node {
+// stepMark is the saved mark of the step with 0-based index i, or "".
+func stepMark(steps []string, i int) string {
+	if i < len(steps) {
+		return steps[i]
+	}
+	return ""
+}
+
+func stepRadio(n, result, label string, checked bool) g.Node {
 	return h.Label(h.Class("custom-radio"), h.Title(label),
-		h.Input(h.Type("radio"), h.Name("step-"+n), h.Class("radio-"+result), g.Attr("aria-label", label)),
+		h.Input(h.Type("radio"), h.Name("step-"+n), h.Value(result), h.FormAttr(ManualFormID), h.Class("radio-"+result),
+			g.Attr("aria-label", label), g.If(checked, h.Checked())),
 		h.Div(h.Class("radio "+result)),
 	)
 }

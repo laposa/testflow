@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -367,7 +368,7 @@ func TestSyncCompletedRun(t *testing.T) {
 		t.Fatalf("results = %+v", c.Results)
 	}
 	for i, r := range wantResults {
-		if c.Results[i] != r {
+		if !reflect.DeepEqual(c.Results[i], r) {
 			t.Errorf("result %d = %+v, want %+v", i, c.Results[i], r)
 		}
 	}

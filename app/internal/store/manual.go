@@ -84,18 +84,28 @@ func (s *Store) SaveManualResult(ctx context.Context, runID int64, r TestResult)
 	default:
 		return fmt.Errorf("save manual result: invalid status %q", r.Status)
 	}
+	for i, step := range r.Steps {
+		if step != ResultPass && step != ResultFail && step != "" {
+			return fmt.Errorf("save manual result: step %d: invalid status %q", i+1, step)
+		}
+	}
+	steps := r.Steps
+	if steps == nil {
+		steps = []string{}
+	}
 	err := s.inTx(ctx, func(tx pgx.Tx) error {
 		serviceID, err := lockManualRun(ctx, tx, runID)
 		if err != nil {
 			return err
 		}
 		tag, err := tx.Exec(ctx, `
-			INSERT INTO run_test_results (run_id, test_id, status, comment)
-			SELECT $1, t.id, $3, NULLIF($4, '')
+			INSERT INTO run_test_results (run_id, test_id, status, comment, steps)
+			SELECT $1, t.id, $3, NULLIF($4, ''), $6
 			FROM suite_tests t JOIN service_suites su ON su.id = t.suite_id
 			WHERE t.id = $2 AND su.service_id = $5
-			ON CONFLICT (run_id, test_id) DO UPDATE SET status = EXCLUDED.status, comment = EXCLUDED.comment`,
-			runID, r.TestID, r.Status, r.Comment, serviceID)
+			ON CONFLICT (run_id, test_id) DO UPDATE
+			SET status = EXCLUDED.status, comment = EXCLUDED.comment, steps = EXCLUDED.steps`,
+			runID, r.TestID, r.Status, r.Comment, serviceID, steps)
 		if err != nil {
 			return err
 		}
