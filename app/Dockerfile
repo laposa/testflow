@@ -22,5 +22,5 @@ FROM gcr.io/distroless/static:nonroot
 COPY --from=build /out/testflow /testflow
 USER nonroot:nonroot
 EXPOSE 8080
-ENTRYPOINT ["/testflow"]
+ENTRYPOINT ["/testflow migrate"]
 CMD ["serve"]
