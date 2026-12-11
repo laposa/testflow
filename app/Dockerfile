@@ -23,4 +23,4 @@ COPY --from=build /out/testflow /testflow
 USER nonroot:nonroot
 EXPOSE 8080
 ENTRYPOINT ["/testflow"]
-CMD ["serve"]
+CMD ["serve", "-migrate"]
