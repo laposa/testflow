@@ -20,6 +20,9 @@ const ManualContentID = "manual-run-content"
 // ManualRunView is the manual run wizard at one test (spec §8.7).
 type ManualRunView struct {
 	SessionID int64
+	Session   string // the session's name, for the issue body
+	Env       string // the session's environment, for the issue body
+	PageURL   string // the absolute URL of the wizard at this test
 	Run       store.RunDetail
 	Service   store.Service
 	Tests     []store.Test // in wizard order
@@ -83,6 +86,11 @@ func ManualRun(v ManualRunView) g.Node {
 						resultChoice(store.ResultPass, "Pass", answered && res.Status == store.ResultPass),
 						resultChoice(store.ResultFail, "Fail", answered && res.Status == store.ResultFail),
 					),
+					g.If(v.Service.RepositoryName != "", h.Div(h.Class("issue-actions"),
+						// app.js adds the comment typed so far to the body.
+						h.A(h.Class("create-issue"), h.Href(issueURL(v)), h.Target("_blank"), h.Rel("noopener"),
+							h.Title("Report a problem with this test on GitHub"), g.Text("Create issue")),
+					)),
 					h.Div(h.Class("actions"),
 						h.Button(h.Type("submit"), h.Name("skip"), h.Value("1"), h.Class("skip"), h.FormNoValidate(),
 							g.Text("Skip")),
@@ -177,6 +185,48 @@ func editURL(svc store.Service, t store.Test) string {
 	}
 	return "https://github.com/" + escapeSegments(svc.RepositoryName) + "/edit/" +
 		escapeSegments(svc.Branch) + "/" + escapeSegments(strings.TrimPrefix(t.Path, "/"))
+}
+
+// issueURL is GitHub's new issue form in the test's repository, with a
+// title and a body that say which test, run and session it is about.
+func issueURL(v ManualRunView) string {
+	t := v.Tests[v.Index]
+	name := strings.ReplaceAll(t.Name, "_", " ")
+	if suite := suiteOf(v.Service, t.ID); suite != "" {
+		name = strings.ReplaceAll(suite, "_", " ") + " / " + name
+	}
+	repo := "https://github.com/" + escapeSegments(v.Service.RepositoryName)
+	ref := v.Run.CommitSHA
+	if ref == "" {
+		ref = v.Service.CommitSHA
+	}
+	file := "`" + t.Path + "`"
+	if ref != "" {
+		file = "[" + t.Path + "](" + repo + "/blob/" + url.PathEscape(ref) + "/" +
+			escapeSegments(strings.TrimPrefix(t.Path, "/")) + ")"
+	}
+	body := []string{
+		"**Test:** " + name,
+		"**File:** " + file,
+	}
+	if v.Session != "" {
+		body = append(body, "**Session:** "+v.Session)
+	}
+	if v.Env != "" {
+		body = append(body, "**Environment:** "+v.Env)
+	}
+	run := "#" + id(v.Run.ID) + " (" + v.Service.DisplayName() + ")"
+	if v.PageURL != "" {
+		run = "[" + run + "](" + v.PageURL + ")"
+	}
+	body = append(body, "**Run:** "+run)
+	if v.Case != nil && v.Case.Description != "" {
+		body = append(body, "**Description:** "+v.Case.Description)
+	}
+	q := url.Values{}
+	q.Set("title", "Manual test: "+name)
+	q.Set("body", strings.Join(body, "\n"))
+	return repo + "/issues/new?" + q.Encode()
 }
 
 func suiteOf(svc store.Service, testID int64) string {

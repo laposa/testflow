@@ -157,6 +157,22 @@
     });
 })();
 
+// Manual run wizard page: "Create issue" adds the comment typed so far to
+// the issue body. The link is built by the server and works without JS.
+(function () {
+    document.addEventListener('click', function (e) {
+        const link = e.target instanceof Element && e.target.closest('a.create-issue');
+        if (!link) return;
+        const form = link.closest('form');
+        const comment = form && form.querySelector('textarea[name="comment"]');
+        const text = comment ? comment.value.trim() : '';
+        const url = new URL(link.getAttribute('href'));
+        const body = (url.searchParams.get('body') || '').split('\n\n**Comment:**')[0];
+        url.searchParams.set('body', text ? body + '\n\n**Comment:**\n' + text : body);
+        link.href = url.toString();
+    });
+})();
+
 // Manual run wizard page: a new test starts at the top of the page.
 (function () {
     document.addEventListener('htmx:after:swap', function (e) {

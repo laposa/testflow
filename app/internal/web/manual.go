@@ -186,6 +186,8 @@ func (s *server) loadManualRun(w http.ResponseWriter, r *http.Request) (store.Te
 // fragment.
 func (s *server) renderManual(w http.ResponseWriter, r *http.Request, status int, ts store.TestSession, v views.ManualRunView) {
 	if v.Run.Status == store.RunInProgress {
+		v.Session, v.Env = ts.Name, ts.Environment
+		v.PageURL = s.absURL(r, manualURL(ts.ID, v.Run.ID, v.Index))
 		s.loadTestCase(r.Context(), &v)
 	}
 	if isHTMX(r) {
