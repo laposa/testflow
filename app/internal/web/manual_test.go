@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"html"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -145,6 +146,25 @@ func TestManualWizard(t *testing.T) {
 		`<input type="radio" name="result" value="pass" required class="result-pass" checked>`,
 		`<span class="prev disabled" aria-hidden="true"></span>`,
 	)
+	// "Create issue" opens GitHub's new issue form, filled in.
+	assertContains(t, body,
+		`<div class="issue-actions"><a class="create-issue" href="https://github.com/laposa/shop/issues/new?body=`,
+		`target="_blank" rel="noopener" title="Report a problem with this test on GitHub">Create issue</a></div>`,
+	)
+	issue := issueHref(t, body)
+	if got, want := issue.Query().Get("title"), "Manual test: auth / login.manual.yaml"; got != want {
+		t.Errorf("issue title = %q, want %q", got, want)
+	}
+	for _, want := range []string{
+		"**Test:** auth / login.manual.yaml",
+		"**File:** [m/login.manual.yaml](https://github.com/laposa/shop/blob/disc/m/login.manual.yaml)",
+		"**Run:** [#20 (shop/web (manual))](http://example.com/sessions/3/runs/20/manual?test=1)",
+		"**Description:** User can log in.",
+	} {
+		if !strings.Contains(issue.Query().Get("body"), want) {
+			t.Errorf("issue body = %q, want it to contain %q", issue.Query().Get("body"), want)
+		}
+	}
 	// "login" matches login.manual.yaml: no warning.
 	assertNotContains(t, body, "does not match")
 
@@ -373,4 +393,19 @@ func TestFileCache(t *testing.T) {
 	if n := fileCacheBytes/fileCacheMaxFile + 1; len(c.files) >= n {
 		t.Errorf("cache kept all %d files, want it to start over", len(c.files))
 	}
+}
+
+// issueHref is the "Create issue" link's URL in body.
+func issueHref(t *testing.T, body string) *url.URL {
+	t.Helper()
+	_, rest, ok := strings.Cut(body, `<a class="create-issue" href="`)
+	if !ok {
+		t.Fatal("no Create issue link")
+	}
+	href, _, _ := strings.Cut(rest, `"`)
+	u, err := url.Parse(html.UnescapeString(href))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return u
 }

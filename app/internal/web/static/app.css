@@ -1125,9 +1125,21 @@ header {
     justify-content: space-between;
 
     .statuses,
+    .issue-actions,
     .actions {
       display: flex;
       column-gap: 10px;
+    }
+
+    /* "Create issue" sits beside Skip and Submit, set apart by a rule. */
+    .issue-actions {
+      margin-left: auto;
+      padding-right: 10px;
+      border-right: 1px solid var(--light-gray);
+
+      .create-issue {
+        text-decoration: none;
+      }
     }
 
     .statuses label {
@@ -1148,6 +1160,7 @@ header {
 
     .pass,
     .fail,
+    .create-issue,
     button {
       display: flex;
       align-items: center;
